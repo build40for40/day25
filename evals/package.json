@@ -1,0 +1,22 @@
+{
+  "name": "@day25/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Replays meeting transcripts through the drift machine and the real judges.",
+  "type": "module",
+  "scripts": {
+    "start": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/run.ts",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@day25/drift": "workspace:*",
+    "@day25/judges": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

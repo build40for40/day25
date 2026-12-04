@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: build40for40/actions/setup@v1
         id: setup
+      - run: pnpm typecheck
+      - run: pnpm test
       - run: pnpm --filter landing exec wrangler deploy --dry-run
       - uses: build40for40/actions/preview-worker@v1
         with:
@@ -40,7 +42,15 @@ jobs:
       - uses: build40for40/actions/setup@v1
         id: setup
       - uses: build40for40/actions/deploy-worker@v1
+        env:
+          ASSEMBLYAI_API_KEY: ${{ secrets.ASSEMBLYAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: apps/landing
           package-manager: ${{ steps.setup.outputs.package-manager }}
+          secrets: |
+            ASSEMBLYAI_API_KEY
+            ANTHROPIC_API_KEY
+            TYPESAFE_API_KEY

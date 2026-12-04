@@ -12,20 +12,29 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the landing page. Plain HTML in `public/day25/`, served as static assets by a Cloudflare Worker named `day25`. The folder is named after the URL path so the files match it.
-- `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
+- `apps/landing`: the app, served by a Cloudflare Worker named `day25`.
+  - `src/client/`: the page. Vite builds it into `dist/day25/` with `/day25/` as its base, and wrangler runs that build itself before every dev, deploy, dry run and preview upload. Static files that skip the bundler go in `public/` and are served under `/day25/`. `dev-audio.html` is a mic check page at `/day25/dev-audio`.
+  - `src/worker.ts`: the Worker, which only runs for `/day25/api/*` (`assets.run_worker_first`). It routes to `src/routes/`, and every route reads its body with `readJson` from `src/http.ts`, which answers 413 past the route's cap.
+  - `src/api-types.ts`: the request and response bodies of `/session`, `/brief` and `/check`, shared by the Worker and the page (`src/client/api.ts`).
+- `packages/drift`: the shared types (`Brief`, `Utterance`, `Judgments`, `Verdict`), the meeting state machine and its config. Pure TypeScript, no browser or network code.
+- `packages/judges`: the AI calls, `writeBrief` (Claude) and `judgeDrift` (TypeSafe). Runs in the Worker and in Node.
+- `evals`: the eval runner, `pnpm eval`. Transcripts go in the gitignored `evals/transcripts/` and results in `evals/out/`.
+
+Packages export their TypeScript source directly, with no build step.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Commands
 
-- `pnpm dev`: the landing page at http://localhost:8787/day25/.
-- `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
+- `pnpm dev`: the page and `/day25/api/*` together at http://localhost:8787/day25/, rebuilding the page when `src/client/` changes. Keys come from `apps/landing/.dev.vars` (see `.dev.vars.example`), and a route answers 503 when its key is missing.
+- `pnpm test` and `pnpm typecheck`: across the whole workspace.
+- `pnpm eval`: run the evals with the keys in the root `.env`, against the real Anthropic API.
+- `pnpm run deploy`: deploy as the `40for40` wrangler profile. CI does this on every push to `main`.
 - Run wrangler as `pnpm --filter landing wrangler <args>`, never `npx wrangler`.
 
 ## CI and CD
 
-`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
+`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. The `check` job runs the typecheck, tests and a wrangler dry run. Pushes to `main` deploy, using the `CLOUDFLARE_API_TOKEN` organisation secret, and send `ASSEMBLYAI_API_KEY`, `ANTHROPIC_API_KEY` and `TYPESAFE_API_KEY` to the Worker as secrets.
 
 ## The problem
 

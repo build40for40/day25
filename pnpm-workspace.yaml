@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - workers/*
+  - evals
 
 allowBuilds:
   esbuild: true
