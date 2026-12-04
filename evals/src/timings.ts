@@ -1,11 +1,10 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import type { Brief, DriftConfig, Utterance } from '@day25/drift';
 import { clock } from './clock';
 import { pickHeldOut } from './holdout';
+import { outDir, readBrief, readLabels, transcriptNames, transcriptsDir } from './labelled';
 import {
   attribute,
-  type DriftSpan,
   type Flag,
   flags,
   oracleJudge,
@@ -13,14 +12,10 @@ import {
   type SpanResult,
   spansFor,
   type TimedSpan,
-  timeSpans,
 } from './oracle';
 import { replay, replayConfig, type Episode } from './replay';
 import { toUtterances } from './utterances';
 
-const transcriptsDir = new URL('../transcripts/', import.meta.url);
-const outDir = new URL('../out/', import.meta.url);
-const labelsDir = new URL('../labels/', import.meta.url);
 const SECOND = 1000;
 const offset = replayConfig.confirmMs;
 
@@ -112,8 +107,7 @@ function detail(item: Labelled, current: Run): string {
   return lines.join('\n') + '\n';
 }
 
-const files = (await readdir(transcriptsDir).catch(() => [] as string[])).filter((n) => n.endsWith('.txt')).sort();
-const names = files.map((file) => basename(file, '.txt'));
+const names = await transcriptNames();
 const heldOut = pickHeldOut(names);
 const labelled: Labelled[] = [];
 
@@ -123,16 +117,15 @@ for (const name of names) {
   const lines = utterances.map((u, i) => `#${i} ${clock(offset + u.startMs)} ${u.text}`);
   await writeFile(new URL(`${name}/utterances.txt`, outDir), lines.join('\n') + '\n');
 
-  const labels = await readFile(new URL(`${name}.json`, labelsDir), 'utf8').catch(() => null);
-  if (!labels) continue;
-  const { spans } = JSON.parse(labels) as { spans: DriftSpan[] };
-  const brief = JSON.parse(await readFile(new URL(`${name}/brief.json`, outDir), 'utf8')) as Brief;
+  const spans = await readLabels(name, utterances);
+  const brief = await readBrief(name);
+  if (!spans || !brief) continue;
   const real = await readFile(new URL(`${name}/result.json`, outDir), 'utf8').catch(() => null);
   labelled.push({
     name,
     heldOut: heldOut.has(name),
     utterances,
-    spans: timeSpans(spans, utterances, offset),
+    spans,
     brief,
     realEpisodes: real ? (JSON.parse(real) as { episodes: Episode[] }).episodes : null,
   });

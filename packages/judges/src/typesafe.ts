@@ -46,7 +46,7 @@ export function driftRequest(brief: Brief, recent: Utterance[]): DriftRequest {
   };
 }
 
-function noul(answers: Record<string, unknown>, name: JudgmentName): number {
+export function noul(answers: Record<string, unknown>, name: string): number {
   const answer = answers[name] as { type?: unknown; noul?: unknown } | undefined;
   const value = answer?.noul;
   if (answer?.type !== 'noul' || typeof value !== 'number' || !(value >= 0 && value <= 1)) {
@@ -55,10 +55,9 @@ function noul(answers: Record<string, unknown>, name: JudgmentName): number {
   return value;
 }
 
-export async function judgeDrift(brief: Brief, recent: Utterance[], env: JudgesEnv): Promise<Judgments> {
+export async function askTypeSafe(body: object, env: JudgesEnv): Promise<Record<string, unknown>> {
   if (!env.TYPESAFE_API_KEY) throw new MissingKeyError('TYPESAFE_API_KEY');
 
-  const body = driftRequest(brief, recent);
   let response: Response;
   try {
     response = await fetch(TYPESAFE_URL, {
@@ -75,12 +74,19 @@ export async function judgeDrift(brief: Brief, recent: Utterance[], env: JudgesE
   const payload = (await response.json().catch(() => null)) as { answers?: unknown } | null;
   const answers = payload?.answers;
   if (typeof answers !== 'object' || answers === null) throw new TypeSafeError('TypeSafe sent no answers');
-  const named = answers as Record<string, unknown>;
+  return answers as Record<string, unknown>;
+}
 
+export function judgmentsFrom(named: Record<string, unknown>, body: DriftRequest): Judgments {
   return {
     towardsOutcome: noul(named, 'towardsOutcome'),
     onAgenda: body.questions.onAgenda ? noul(named, 'onAgenda') : null,
     smallTalk: noul(named, 'smallTalk'),
     steeringBack: noul(named, 'steeringBack'),
   };
+}
+
+export async function judgeDrift(brief: Brief, recent: Utterance[], env: JudgesEnv): Promise<Judgments> {
+  const body = driftRequest(brief, recent);
+  return judgmentsFrom(await askTypeSafe(body, env), body);
 }

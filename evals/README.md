@@ -65,3 +65,15 @@ The first run writes `evals/out/<name>/utterances.txt`, the transcript as number
 - **Not drift:** ideation that serves the goal, wild ideas for the client included, and explaining a concept the solution needs.
 
 Run it again to write `evals/out/timings.md` (every transcript, how long drift lasts, recovery, other grace periods) and `evals/out/<name>/timings.md` (every stretch, what it reached, when the machine was back on track, and what the real judge did there).
+
+## Comparing judges
+
+With the drift labels in place, try a different judge against them:
+
+```sh
+pnpm --filter @day25/evals compare baseline window45 atomic
+```
+
+Each name is a variant from `src/variants.ts`: different questions, state or windows for TypeSafe, or a different config for the machine. A variant replays the tuning transcripts with the real judge and is scored against what a judge that knows the labels would do with the same timings: the warnings and pineapples it caught, the ones it raised outside any labelled drift, and the pineapples it lit on stories that tied back. `--split=held-out` scores the held out transcripts instead, once a variant has been picked. Results go to `evals/out/compare-<split>.md`, with every variant run so far side by side.
+
+TypeSafe answers are cached in `evals/out/cache/` by their exact request, so a variant that only changes code or thresholds costs nothing, and a crashed run picks up where it left off.
