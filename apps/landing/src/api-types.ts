@@ -1,4 +1,4 @@
-import type { Brief, BriefResult, Judgments, Utterance, Verdict } from '@day25/drift';
+import type { Brief, BriefResult, Judgments, Utterance } from '@day25/drift';
 
 export type SessionRequest = Record<string, never>;
 
@@ -20,7 +20,6 @@ export interface CheckRequest {
 
 export interface CheckResponse {
   judgments: Judgments;
-  verdict: Verdict;
 }
 
 export interface ApiError {
