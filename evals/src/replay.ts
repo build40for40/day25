@@ -15,7 +15,8 @@ import {
   verdictFor,
 } from '@day25/drift';
 
-export type Judge = (brief: Brief, recent: Utterance[]) => Promise<Judgments>;
+export type JudgeAnswer = Judgments & { verdict?: Verdict };
+export type Judge = (brief: Brief, recent: Utterance[]) => Promise<JudgeAnswer>;
 
 export interface Episode {
   kind: 'warning' | 'pineapple';
@@ -28,7 +29,9 @@ export interface Episode {
 
 export interface ReplayResult {
   episodes: Episode[];
+  stages: { stage: Stage; atMs: number }[];
   checks: number;
+  checkLog: { atMs: number; verdict: Verdict }[];
   failedChecks: number;
   verdicts: Record<Verdict, number>;
   pineapples: number;
@@ -74,12 +77,15 @@ export async function replay(
   let failedChecks = 0;
   const verdicts: Record<Verdict, number> = { on: 0, off: 0, unsure: 0 };
   const episodes: Episode[] = [];
+  const stages: { stage: Stage; atMs: number }[] = [];
+  const checkLog: { atMs: number; verdict: Verdict }[] = [];
   const checkRequests: Promise<void>[] = [];
 
   const send = (event: MachineEvent) => {
     const before = state.stage;
     const result = step(state, event, config);
     state = result.state;
+    if (state.stage !== before) stages.push({ stage: state.stage, atMs: state.stageSinceMs });
     for (const effect of result.effects) handle(effect, event.nowMs);
     if (state.stage !== before && (state.stage === 'warning' || state.stage === 'pineapple')) {
       const alreadyLogged = state.stage === 'pineapple' && episodes.at(-1)?.atMs === state.stageSinceMs;
@@ -106,9 +112,11 @@ export async function replay(
     }
     if (effect.type !== 'requestCheck') return;
     const request = judge(effect.brief, effect.recent).then(
-      (judgments) => {
-        inbox.pending = { at: at + latency, event: { type: 'checkResult', judgments, nowMs: at + latency } };
-        verdicts[verdictFor(judgments, config)] += 1;
+      ({ verdict: given, ...judgments }) => {
+        const verdict = given ?? verdictFor(judgments, config);
+        inbox.pending = { at: at + latency, event: { type: 'checkResult', judgments, verdict: given, nowMs: at + latency } };
+        verdicts[verdict] += 1;
+        checkLog.push({ atMs: at, verdict });
       },
       () => {
         failedChecks += 1;
@@ -168,6 +176,8 @@ export async function replay(
 
   return {
     episodes,
+    stages,
+    checkLog,
     checks: state.stats.checks,
     failedChecks,
     verdicts,

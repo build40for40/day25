@@ -42,3 +42,38 @@ Open a report and mark each Warning and Pineapple `right` or `wrong` by editing 
 - A spoken "pineapple" that isn't a call (the product's name, a joke) is wrong. One that was a real call the model hadn't made is a missed drift the model should have caught.
 
 Labels stay in `evals/out/` with the reports.
+
+## Timings
+
+The judge and the timings fail in different ways, so they are tuned apart. Label where each meeting really drifted, then replay those labels through the drift machine with a judge that knows the answer. That shows what the current grace periods would flag, how long each pineapple takes to clear, and what other grace periods would do.
+
+```sh
+pnpm --filter @day25/evals timings
+```
+
+The first run writes `evals/out/<name>/utterances.txt`, the transcript as numbered utterances on the replay clock. Label each drift stretch in the gitignored `evals/labels/<name>.json`. Labels describe real meetings, so like the transcripts they never go in a commit:
+
+```json
+{ "spans": [{ "from": 12, "to": 30, "kind": "smallTalk", "tiesBack": false, "note": "weekend plans" }] }
+```
+
+`from` and `to` are inclusive utterance numbers. `kind` is `smallTalk`, `setup` (tech or logistics that isn't the meeting's work), `tangent` or `story`. Set `tiesBack` on a story or analogy that lands back on the goal.
+
+- **Stories:** a story or analogy is drift while it's told. Up to about a minute, a warning is right, but it shouldn't become a pineapple if it ties back.
+- **Old names:** talk about another era can sound off topic when it isn't, like hostile takeovers being the old name for private equity.
+- **Deliberate tangents:** a tangent on purpose, like filming content, is still drift.
+- **Not drift:** ideation that serves the goal, wild ideas for the client included, and explaining a concept the solution needs.
+
+Run it again to write `evals/out/timings.md` (every transcript, how long drift lasts, recovery, other grace periods) and `evals/out/<name>/timings.md` (every stretch, what it reached, when the machine was back on track, and what the real judge did there).
+
+## Comparing judges
+
+With the drift labels in place, try a different judge against them:
+
+```sh
+pnpm --filter @day25/evals compare baseline window45 atomic
+```
+
+Each name is a variant from `src/variants.ts`: different questions, state or windows for TypeSafe, or a different config for the machine. A variant replays the tuning transcripts with the real judge and is scored against what a judge that knows the labels would do with the same timings: the warnings and pineapples it caught, the ones it raised outside any labelled drift, and the pineapples it lit on stories that tied back. `--split=held-out` scores the held out transcripts instead, once a variant has been picked. Results go to `evals/out/compare-<split>.md`, with every variant run so far side by side.
+
+TypeSafe answers are cached in `evals/out/cache/` by their exact request, so a variant that only changes code or thresholds costs nothing, and a crashed run picks up where it left off.
