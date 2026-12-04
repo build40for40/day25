@@ -132,25 +132,26 @@ export function agendaPreview(agenda: readonly string[], max = 4): AgendaPreview
   return { items: agenda.slice(0, max - 1), more: agenda.length - (max - 1) };
 }
 
-type Screen = 'idle' | 'briefing' | 'confirming' | 'listening' | 'warning' | 'pineapple' | 'ended';
-type Look = 'plain' | 'calm' | 'territory' | 'pineapple';
+export type Screen = 'idle' | 'briefing' | 'confirming' | 'listening' | 'drifting' | 'warning' | 'pineapple' | 'ended';
+export type Look = 'plain' | 'calm' | 'ripening' | 'territory' | 'pineapple';
 
-const SCREENS: Record<Stage, Screen> = {
+export const SCREENS: Record<Stage, Screen> = {
   idle: 'idle',
   briefing: 'briefing',
   confirming: 'confirming',
   onTrack: 'listening',
-  drifting: 'listening',
+  drifting: 'drifting',
   warning: 'warning',
   pineapple: 'pineapple',
   ended: 'ended',
 };
 
-const LOOKS: Record<Screen, Look> = {
+export const LOOKS: Record<Screen, Look> = {
   idle: 'plain',
   briefing: 'plain',
   confirming: 'plain',
   listening: 'calm',
+  drifting: 'ripening',
   warning: 'territory',
   pineapple: 'pineapple',
   ended: 'plain',
@@ -208,6 +209,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     go: $<HTMLButtonElement>('go'),
     confirmLeft: $('confirm-left'),
     checkTrouble: $('check-trouble'),
+    checkTroubleDrifting: $('check-trouble-drifting'),
     countdown: $('countdown'),
     pineapple: $('pineapple-lit'),
     glance: $('glance'),
@@ -281,7 +283,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
   }
 
   function renderGlance(screen: Screen, brief: Brief | null): void {
-    const visible = brief !== null && (screen === 'listening' || screen === 'warning' || screen === 'pineapple');
+    const visible = brief !== null && (screen === 'listening' || screen === 'drifting' || screen === 'warning' || screen === 'pineapple');
     show(el.glance, visible);
     if (!visible) {
       if (el.editor.open) el.editor.close();
@@ -398,6 +400,9 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
       }
       case 'listening':
         show(el.checkTrouble, model.checkTrouble);
+        break;
+      case 'drifting':
+        show(el.checkTroubleDrifting, model.checkTrouble);
         break;
       case 'warning':
         setText(el.countdown, formatCountdown(model.view.countdownMs ?? 0));

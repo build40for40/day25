@@ -56,6 +56,7 @@
         transition: background-color 0.6s ease;
       }
       body[data-look="calm"] { background: var(--go-wash); }
+      body[data-look="ripening"] { background: color-mix(in srgb, var(--go-wash) 50%, var(--warn-wash)); }
       body[data-look="territory"] { background: var(--warn-wash); }
       body[data-look="pineapple"] { background: var(--pine-wash); }
       button, textarea { font: inherit; color: inherit; }
@@ -183,6 +184,7 @@
       .wave span:nth-child(5) { animation-delay: -0.2s; }
       @keyframes wave { 0%, 100% { height: 22%; } 50% { height: 90%; } }
       body[data-deaf] .wave span { animation-play-state: paused; opacity: 0.35; }
+      .eyebrow.ripening { color: color-mix(in srgb, var(--go) 50%, var(--warn)); }
       .status { color: var(--go); font-weight: 600; font-size: 1.15rem; }
 
       .glance { width: 100%; max-width: 34rem; margin: 24px auto 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: left; }
@@ -215,9 +217,12 @@
       }
       .glance-agenda li.more { border-style: dashed; color: var(--soft); }
       .glance .ghost { min-height: 40px; padding: 6px 16px; font-size: 0.9rem; border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
-      body[data-look="calm"] .glance { max-width: 30rem; gap: 8px; }
-      body[data-look="calm"] .glance-brief { gap: 6px; text-align: center; }
-      body[data-look="calm"] .glance-brief div {
+      body[data-look="calm"] .glance,
+      body[data-look="ripening"] .glance { max-width: 30rem; gap: 8px; }
+      body[data-look="calm"] .glance-brief,
+      body[data-look="ripening"] .glance-brief { gap: 6px; text-align: center; }
+      body[data-look="calm"] .glance-brief div,
+      body[data-look="ripening"] .glance-brief div {
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
@@ -225,10 +230,14 @@
         overflow: hidden;
         line-height: 1.35;
       }
-      body[data-look="calm"] .glance-brief dt { display: inline; margin-right: 6px; font-size: 0.72rem; }
-      body[data-look="calm"] .glance-brief dd { display: inline; font-size: 1rem; font-weight: 500; color: var(--soft); }
-      body[data-look="calm"] .glance-agenda { justify-content: center; }
-      body[data-look="calm"] .glance-agenda li { font-size: 0.85rem; padding: 1px 10px; color: var(--soft); }
+      body[data-look="calm"] .glance-brief dt,
+      body[data-look="ripening"] .glance-brief dt { display: inline; margin-right: 6px; font-size: 0.72rem; }
+      body[data-look="calm"] .glance-brief dd,
+      body[data-look="ripening"] .glance-brief dd { display: inline; font-size: 1rem; font-weight: 500; color: var(--soft); }
+      body[data-look="calm"] .glance-agenda,
+      body[data-look="ripening"] .glance-agenda { justify-content: center; }
+      body[data-look="calm"] .glance-agenda li,
+      body[data-look="ripening"] .glance-agenda li { font-size: 0.85rem; padding: 1px 10px; color: var(--soft); }
       @media (min-width: 900px) {
         .glance { max-width: 44rem; }
         .glance-brief dd { font-size: 2.3rem; }
@@ -253,8 +262,14 @@
       .editor .row { justify-content: flex-end; }
 
       .pineapple { width: min(48vw, 220px); height: auto; overflow: visible; }
+      #screen-drifting .pineapple,
       #screen-warning .pineapple { width: min(30vw, 150px); }
       .pineapple.dim { --body: var(--line); --leaves: var(--soft); --scales: var(--soft); opacity: 0.8; }
+      .pineapple.turning {
+        --body: color-mix(in srgb, var(--leaf) 60%, var(--pine));
+        --leaves: var(--leaf);
+        --scales: color-mix(in srgb, var(--leaf) 70%, #000);
+      }
       .pineapple.lit {
         --body: var(--pine);
         --leaves: var(--leaf);
@@ -387,6 +402,14 @@
         <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <p class="status">Fresh and green. Carry on.</p>
         <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
+      </section>
+
+      <section id="screen-drifting" class="screen" hidden>
+        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <svg class="pineapple turning" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
+        <p class="eyebrow ripening">Starting to ripen</p>
+        <p>That sounds like a tangent. Steer back and I'll stay green.</p>
+        <p id="check-trouble-drifting" class="small" hidden>I can't check for drift right now. Still listening.</p>
       </section>
 
       <section id="screen-warning" class="screen" hidden>

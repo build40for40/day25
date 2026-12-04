@@ -5,6 +5,8 @@ import {
   briefFromText,
   formatClock,
   endReasonLine,
+  LOOKS,
+  SCREENS,
   resumeLabel,
   scoreLine,
 } from './ui';
@@ -79,5 +81,13 @@ describe('resumeLabel', () => {
   it('says click on a laptop and tap on a touch device', () => {
     expect(resumeLabel(false)).toBe('Click to resume');
     expect(resumeLabel(true)).toBe('Tap to resume');
+  });
+});
+
+describe('drifting stage', () => {
+  it('has its own screen and a ripening look', () => {
+    expect(SCREENS.drifting).toBe('drifting');
+    expect(SCREENS.drifting).not.toBe(SCREENS.onTrack);
+    expect(LOOKS[SCREENS.drifting]).toBe('ripening');
   });
 });

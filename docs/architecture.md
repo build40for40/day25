@@ -172,7 +172,7 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 
 | Stage | Starts when | On screen |
 | --- | --- | --- |
-| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. One soft chime plays as the pineapple starts to ripen. |
+| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | The screen shows the pineapple starting to ripen ("Starting to ripen"). The room gets 45 seconds of drift before the warning. One soft chime plays as the pineapple starts to ripen. |
 | **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 90 seconds unless you get back on topic." |
 | **Pineapple** | Still off topic when the countdown runs out | The pineapple lights up and says "Pineapple". It shows again every 60 seconds until the room is back on track. |
 
