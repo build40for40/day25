@@ -6,7 +6,7 @@ const sampled = (id: string, label: SampledWindow['label'], claude: SampledWindo
   id,
   transcript: 'day99',
   atMs: 0,
-  brief: { purpose: '', outcome: '' },
+  brief: { purpose: '', outcome: '', agenda: [] },
   lines: [],
   label,
   claude,
