@@ -1,6 +1,6 @@
 # Day 25
 
-Day 25 of 40 for 40, built live on Twitch on Friday 4 December 2026. It's a guest day with a Brand Director, and the problem is TBC while the team writes the brief. Work is tracked on the Superthread `day25` board.
+Day 25 of 40 for 40, built live on Twitch on Friday 4 December 2026. It's a guest day with a Brand Director, and the problem is "Meetings that drift off topic", from our Brand Director guest. Work is tracked on the Superthread `day25` board.
 
 - **Form factor:** database, agent, phone app.
 - **Live at:** https://build40for40.com/day25/.
@@ -29,7 +29,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 ## The problem
 
-TBC, the team is writing the brief.
+Meetings run long and wander off topic, and nobody wants to be the one who drags everyone back. At Wieden+Kennedy, brainstorms had a safe word for this: pineapple. Anyone could say it when the room drifted, and nobody took it personally. Most teams don't have a pineapple, and the one person who might say it is too polite or too junior to do it.
 
 ## What we're building
 
