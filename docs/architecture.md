@@ -192,7 +192,7 @@ Once the goal is locked, anyone can say "pineapple", just like the original ritu
 - **If it's already lit,** nothing happens.
 - **Forgiven like any other:** once the room is back on topic, one on-topic check clears it.
 
-The marks live in memory with the rest of the transcript. To turn them into eval data, the end of meeting screen offers a "Download transcript" button that saves the transcript with the marks to that device. Nothing is sent anywhere or kept by us, so this stays inside "never store transcripts".
+There is no download. The marks live in memory for the meeting only and go when the tab closes, so this stays inside "never store transcripts". Labelled eval data comes from the eval runner, not from live meetings.
 
 ## End of meeting
 
@@ -219,7 +219,7 @@ The Worker keeps no state at all.
 - Audio goes from the browser straight to the speech-to-text provider. The Worker never sees it.
 - Transcript text passes through the Worker only to reach the brief and drift models. It is never logged or stored. Worker observability is on, so log statuses and timings only, never request bodies.
 - The team is happy for transcript text, internal and client meetings alike, to go to TypeSafe and Anthropic. TypeSafe doesn't train on requests.
-- The only way a transcript leaves the tab is the end of meeting download, onto the user's own device.
+- A transcript never leaves the tab except to reach the brief and drift models. There is no download.
 - The eval transcripts are real meetings, so they stay local and gitignored, never in this public repo, even though they can be sent to TypeSafe and Anthropic.
 
 ## Safety limits
@@ -280,7 +280,7 @@ We have 25 transcripts of our own plan and brief meetings, one a day. They're pl
 4. **Label.** A human checks a few pineapples per transcript and marks each right or wrong, plus any obvious drift that got no pineapple. That's the baseline.
 5. **Tune.** Sweep the thresholds and timings against the labels on 18 transcripts and check the result on the other 7, so we don't tune to cases we've memorised.
 
-Downloaded transcripts from real meetings add to this over time: each spoken "pineapple" is a labelled drift the model missed.
+Labelled eval data comes from this runner, not from live meetings, since the app keeps no transcripts.
 
 Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on TypeSafe, plus 25 Claude calls for the briefs.
 
@@ -291,7 +291,7 @@ Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on T
 3. Typed brief, Confirming card, then the spoken brief.
 4. `/check` plus the state machine with the default numbers.
 5. Evals on the transcripts, then tune the numbers and pick the judge.
-6. Warning countdown, repeat cue, spoken pineapple, end of meeting stats and download.
+6. Warning countdown, repeat cue, spoken pineapple, end of meeting stats.
 7. Caps, wake lock and idle stop.
 8. Swap in the branded UI.
 
@@ -304,7 +304,7 @@ Assumed, shout if wrong:
 - Pineapple territory lasts 90 seconds after the 45 free ones, so the pineapple lights at 2 minutes 15 seconds of sustained drift.
 - A spoken "pineapple" lights the pineapple as well as marking the moment.
 - Repeats every 60 seconds don't add to the count.
-- The end of meeting download is how marked transcripts become eval data.
+- There is no end of meeting download. Room-called pineapple marks live in memory for the meeting only, and labelled eval data comes from the eval runner.
 
 Only answered by building and testing:
 

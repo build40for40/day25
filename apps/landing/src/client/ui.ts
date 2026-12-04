@@ -33,29 +33,12 @@ export interface Handlers {
   go(): void;
   stop(): void;
   notice(action: NoticeAction): void;
-  download(): void;
   again(): void;
 }
 
 export interface Ui {
   render(model: Model): void;
   flashPineapple(): void;
-}
-
-export type LogKind = 'said' | 'locked' | 'pineapple' | 'roomPineapple' | 'ended';
-
-export interface LogEntry {
-  atMs: number;
-  kind: LogKind;
-  text: string;
-}
-
-export interface TranscriptInput {
-  startedAt: Date;
-  lengthMs: number;
-  brief: Brief | null;
-  stats: MeetingStats;
-  log: readonly LogEntry[];
 }
 
 export function formatClock(ms: number): string {
@@ -88,9 +71,9 @@ export function scoreLine(pineapples: number): string {
 
 export function endReasonLine(reason: EndReason | null, note: string | null): string {
   if (note) return note;
-  if (reason === 'cap') return 'Thirty minutes, done. Pineapple clocks off at half an hour.';
-  if (reason === 'idle') return 'It went quiet for ten minutes, so Pineapple stopped listening.';
-  return 'Meeting over. Off you pop.';
+  if (reason === 'cap') return '30 minutes up. Time for a break.';
+  if (reason === 'idle') return '10 minutes of silence, so I stopped listening.';
+  return "Here's how it went.";
 }
 
 /** Splits a typed brief on "done when" so the playback reads right without the brief writer. */
@@ -149,63 +132,6 @@ export function agendaPreview(agenda: readonly string[], max = 4): AgendaPreview
   return { items: agenda.slice(0, max - 1), more: agenda.length - (max - 1) };
 }
 
-const LONDON = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London',
-  dateStyle: 'full',
-  timeStyle: 'short',
-});
-
-const LONDON_STAMP = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-export function transcriptFilename(startedAt: Date): string {
-  const parts = Object.fromEntries(LONDON_STAMP.formatToParts(startedAt).map((p) => [p.type, p.value]));
-  return `pineapple-${parts.year}-${parts.month}-${parts.day}-${parts.hour}${parts.minute}.txt`;
-}
-
-export function transcriptFile({ startedAt, lengthMs, brief, stats, log }: TranscriptInput): string {
-  const lines = [
-    'Pineapple meeting transcript',
-    `Started: ${LONDON.format(startedAt)} (UK time)`,
-    `Length: ${formatClock(lengthMs)}`,
-    `Pineapples: ${stats.pineapples} (${stats.calledByRoom} called by the room)`,
-  ];
-  if (brief) {
-    lines.push('', `Here to: ${brief.purpose}`, `Done when: ${brief.outcome}`);
-    if (brief.context) lines.push(`Context: ${brief.context}`);
-    if (brief.agenda.length) lines.push(`Agenda: ${brief.agenda.join('; ')}`);
-  }
-  lines.push('');
-  for (const entry of log) {
-    const at = `[${formatClock(entry.atMs)}]`;
-    switch (entry.kind) {
-      case 'said':
-        lines.push(`${at} ${entry.text}`);
-        break;
-      case 'locked':
-        lines.push(`${at} --- Brief locked in, listening for drift ---`);
-        break;
-      case 'pineapple':
-        lines.push(`${at} *** PINEAPPLE (Pineapple called it) ***`);
-        break;
-      case 'roomPineapple':
-        lines.push(`${at} *** PINEAPPLE (the room called it) *** ${entry.text}`.trimEnd());
-        break;
-      case 'ended':
-        lines.push(`${at} --- ${entry.text} ---`);
-        break;
-    }
-  }
-  return `${lines.join('\n')}\n`;
-}
-
 type Screen = 'idle' | 'briefing' | 'confirming' | 'listening' | 'warning' | 'pineapple' | 'ended';
 type Look = 'plain' | 'calm' | 'territory' | 'pineapple';
 
@@ -230,10 +156,14 @@ const LOOKS: Record<Screen, Look> = {
   ended: 'plain',
 };
 
-const NOTICE_LABELS: Record<NoticeAction, string> = {
-  resume: 'Click to resume',
-  reconnect: 'Reconnect',
-};
+export function resumeLabel(touch: boolean): string {
+  return touch ? 'Tap to resume' : 'Click to resume';
+}
+
+function noticeLabels(doc: Document): Record<NoticeAction, string> {
+  const touch = doc.defaultView?.matchMedia?.('(pointer: coarse)').matches ?? false;
+  return { resume: resumeLabel(touch), reconnect: 'Reconnect' };
+}
 
 function setText(el: HTMLElement, text: string): void {
   if (el.textContent !== text) el.textContent = text;
@@ -298,11 +228,11 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     statRoom: $('stat-room'),
     statTerritory: $('stat-territory'),
     statLength: $('stat-length'),
-    download: $<HTMLButtonElement>('download'),
     again: $<HTMLButtonElement>('again'),
     footer: $('footer'),
   };
 
+  const noticeLabelText = noticeLabels(doc);
   let noticeAction: NoticeAction | undefined;
   let currentScreen: Screen | null = null;
   let wordsKey = '';
@@ -315,7 +245,6 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
   el.lock.addEventListener('click', () => handlers.lockIn());
   el.edit.addEventListener('click', () => handlers.edit());
   el.go.addEventListener('click', () => handlers.go());
-  el.download.addEventListener('click', () => handlers.download());
   el.again.addEventListener('click', () => handlers.again());
   el.noticeAction.addEventListener('click', () => {
     if (noticeAction) handlers.notice(noticeAction);
@@ -402,7 +331,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     if (lines.length === 0) {
       const p = doc.createElement('p');
       p.className = 'placeholder';
-      p.textContent = "Listening. Say it out loud and I'll write it up.";
+      p.textContent = "I'm listening for your purpose and goal. I'll start as soon as I've got the gist.";
       lines.push(p);
     }
     el.words.replaceChildren(...lines);
@@ -434,14 +363,14 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     noticeAction = model.notice?.action;
     if (model.notice) setText(el.noticeText, model.notice.text);
     show(el.noticeAction, noticeAction !== undefined);
-    if (noticeAction) setText(el.noticeAction, NOTICE_LABELS[noticeAction]);
+    if (noticeAction) setText(el.noticeAction, noticeLabelText[noticeAction]);
 
     renderGlance(screen, model.brief);
 
     switch (screen) {
       case 'idle':
         el.start.disabled = model.busy !== null;
-        setText(el.start, model.busy ? 'Hang on' : 'Start');
+        setText(el.start, model.busy ? 'Hang on' : 'Start meeting');
         show(el.busy, model.busy !== null);
         setText(el.busy, model.busy ?? '');
         break;
@@ -452,7 +381,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         el.lock.disabled = model.lockPending || model.pastePending;
         setText(el.lock, model.lockPending ? 'Writing it up' : 'Lock it in');
         el.pasteGo.disabled = model.pastePending;
-        setText(el.pasteGo, model.pastePending ? 'Reading it' : 'Use this');
+        setText(el.pasteGo, model.pastePending ? 'Reading it…' : 'Use this brief');
         break;
       case 'confirming': {
         const brief = model.brief;
@@ -464,7 +393,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         setText(el.agenda, agenda.join(' · '));
         const left = Math.ceil((model.view.confirmLeftMs ?? 0) / 1000);
         setText(el.go, `Go (${left})`);
-        setText(el.confirmLeft, `Starting by myself in ${left}s. Fix it now, or any time with Edit brief.`);
+        setText(el.confirmLeft, `Starting in ${left}s. Edit if I got anything wrong.`);
         break;
       }
       case 'listening':

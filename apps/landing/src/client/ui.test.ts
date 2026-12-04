@@ -4,9 +4,9 @@ import {
   briefFromFields,
   briefFromText,
   formatClock,
+  endReasonLine,
+  resumeLabel,
   scoreLine,
-  transcriptFile,
-  transcriptFilename,
 } from './ui';
 
 describe('formatClock', () => {
@@ -67,31 +67,17 @@ describe('agendaPreview', () => {
   });
 });
 
-describe('transcriptFile', () => {
-  const startedAt = new Date('2026-12-04T14:03:00Z');
-
-  it('writes the brief, the lines and the pineapple marks in order', () => {
-    const file = transcriptFile({
-      startedAt,
-      lengthMs: 200_000,
-      brief: { purpose: 'Pick the name', outcome: 'One name', context: '', agenda: ['Vote'] },
-      stats: { pineapples: 2, calledByRoom: 1, territoryMs: 0, checks: 4, marks: [] },
-      log: [
-        { atMs: 5_000, kind: 'said', text: 'Right, the name.' },
-        { atMs: 20_000, kind: 'locked', text: '' },
-        { atMs: 150_000, kind: 'pineapple', text: '' },
-        { atMs: 190_000, kind: 'roomPineapple', text: '(no check yet)' },
-      ],
-    });
-    expect(file).toMatch(/Started: Friday,? 4 December 2026.*14:03 \(UK time\)/);
-    expect(file).toContain('Pineapples: 2 (1 called by the room)');
-    expect(file).toContain('Here to: Pick the name\nDone when: One name\nAgenda: Vote');
-    expect(file).toContain('[00:05] Right, the name.\n[00:20] --- Brief locked in');
-    expect(file).toContain('[02:30] *** PINEAPPLE (Pineapple called it) ***');
-    expect(file).toContain('[03:10] *** PINEAPPLE (the room called it) *** (no check yet)');
+describe('endReasonLine', () => {
+  it('has a line for each way a meeting ends', () => {
+    expect(endReasonLine('cap', null)).toBe('30 minutes up. Time for a break.');
+    expect(endReasonLine('idle', null)).toBe('10 minutes of silence, so I stopped listening.');
+    expect(endReasonLine(null, null)).toBe("Here's how it went.");
   });
+});
 
-  it('names the file after the London start time', () => {
-    expect(transcriptFilename(new Date('2026-07-01T09:05:00Z'))).toBe('pineapple-2026-07-01-1005.txt');
+describe('resumeLabel', () => {
+  it('says click on a laptop and tap on a touch device', () => {
+    expect(resumeLabel(false)).toBe('Click to resume');
+    expect(resumeLabel(true)).toBe('Tap to resume');
   });
 });

@@ -16,13 +16,10 @@ import { type Listening, ListeningError, primeAudio, startListening } from './au
 import { createFakeFeed, type DebugPanel, type FakeFeed, type FeedOptions, fakeBrief, fakeJudgments, line, mountDebug, type Tone } from './debug';
 import {
   briefFromText,
-  type LogEntry,
   type Model,
   mountUi,
   type Notice,
   type NoticeAction,
-  transcriptFile,
-  transcriptFilename,
 } from './ui';
 
 const TICK_MS = 250;
@@ -32,9 +29,7 @@ const FAKE_LATENCY_MS = 500;
 
 interface Meeting {
   controller: AbortController;
-  startedAt: Date;
   listening: Listening | null;
-  log: LogEntry[];
   briefFailures: number;
   checkFailures: number;
 }
@@ -65,11 +60,11 @@ class Clock {
 }
 
 function errorText(err: unknown): string {
-  if (err instanceof ListeningError && err.kind === 'mic-denied') {
-    return "Pineapple can't hear a thing. Allow the microphone in your browser settings, then try again.";
+  if (err instanceof ListeningError) {
+    if (err.kind === 'mic-denied') return "I can't hear the room. Allow the mic in your browser settings, then try again.";
+    if (err.kind === 'out-of-credit') return 'Pineapple is out of juice for now. Please try again later.';
   }
-  if (err instanceof ListeningError || err instanceof ApiFailure) return err.message;
-  return 'Something went sideways. Give it another go.';
+  return 'Something went wrong. Give it another go.';
 }
 
 export function startApp(root: HTMLElement): void {
@@ -101,7 +96,6 @@ export function startApp(root: HTMLElement): void {
     go: () => dispatch({ type: 'click', button: 'go', nowMs: clock.now() }),
     stop: () => dispatch({ type: 'click', button: 'stop', nowMs: clock.now() }),
     notice: (action) => void onNotice(action),
-    download,
     again,
   });
 
@@ -170,9 +164,6 @@ export function startApp(root: HTMLElement): void {
     let flash = false;
     if (m) {
       for (const effect of result.effects) flash = runEffect(m, effect) || flash;
-      if (before === 'confirming' && machine.stage === 'onTrack') {
-        m.log.push({ atMs: machine.stageSinceMs - machine.startedAtMs, kind: 'locked', text: '' });
-      }
       if (before !== 'ended' && machine.stage === 'ended') ended(m);
     }
     render();
@@ -188,16 +179,8 @@ export function startApp(root: HTMLElement): void {
         void judgeDrift(m, effect.brief, effect.recent);
         return false;
       case 'markPineapple':
-        m.log.push({
-          atMs: effect.atMs - machine.startedAtMs,
-          kind: 'roomPineapple',
-          text: describeMark(effect.judgments, effect.verdict),
-        });
         return false;
       case 'showPineapple':
-        if (!effect.repeat && !effect.calledByRoom) {
-          m.log.push({ atMs: effect.atMs - machine.startedAtMs, kind: 'pineapple', text: '' });
-        }
         return true;
     }
   }
@@ -249,7 +232,6 @@ export function startApp(root: HTMLElement): void {
         if (meeting !== m || machine.stage === 'idle') return;
         interim = '';
         const now = clock.now();
-        m.log.push({ atMs: now - machine.startedAtMs, kind: 'said', text: utterance.text });
         dispatch({ type: 'utterance', utterance, nowMs: now });
       },
       onInterim: (text) => {
@@ -277,12 +259,10 @@ export function startApp(root: HTMLElement): void {
     if (busy || machine.stage !== 'idle') return;
     if (usingMic) primeAudio();
     notice = null;
-    busy = 'Warming up the mic. Allow it if your browser asks.';
+    busy = 'Tuning in. Allow the mic if your browser asks.';
     const m: Meeting = {
       controller: new AbortController(),
-      startedAt: new Date(),
       listening: null,
-      log: [],
       briefFailures: 0,
       checkFailures: 0,
     };
@@ -304,7 +284,6 @@ export function startApp(root: HTMLElement): void {
       return;
     }
     busy = null;
-    m.startedAt = new Date();
     dispatch({ type: 'click', button: 'start', nowMs: clock.now() });
     tick = setInterval(() => dispatch({ type: 'tick', nowMs: clock.now() }), TICK_MS);
   }
@@ -314,16 +293,16 @@ export function startApp(root: HTMLElement): void {
     lastError = `listening: ${error.kind}`;
     interim = '';
     if (error.resumable) {
-      notice = { text: 'The mic dropped out. Pineapple is deaf until you resume.', action: 'resume' };
+      notice = { text: 'The mic dropped out. Resume and I\'ll keep listening.', action: 'resume' };
     } else if (error.kind === 'session-expired' || error.kind === 'out-of-credit') {
       endNote =
         error.kind === 'out-of-credit'
-          ? 'The transcription credit ran out, so Pineapple had to stop. Sorry about that.'
-          : 'Thirty minutes, done. Pineapple clocks off at half an hour.';
+          ? 'Pineapple is out of juice for now. Please try again later.'
+          : '30 minutes up. Time for a break.';
       dispatch({ type: 'click', button: 'stop', nowMs: clock.now() });
       return;
     } else {
-      notice = { text: 'Lost the line to the transcriber, so Pineapple stopped listening.', action: 'reconnect' };
+      notice = { text: 'Connection lost, so I stopped listening. Reconnect to carry on.', action: 'reconnect' };
     }
     render();
   }
@@ -345,8 +324,8 @@ export function startApp(root: HTMLElement): void {
       return;
     }
 
-    busy = 'Reconnecting';
-    notice = { text: 'Reconnecting to the transcriber.' };
+    busy = 'Reconnecting…';
+    notice = { text: 'Reconnecting…' };
     render();
     await m.listening?.stop();
     try {
@@ -392,31 +371,6 @@ export function startApp(root: HTMLElement): void {
     pastePending = false;
     m.controller.abort();
     void m.listening?.stop();
-    m.log.push({
-      atMs: (machine.endedAtMs ?? clock.now()) - machine.startedAtMs,
-      kind: 'ended',
-      text: machine.endReason === 'cap' ? 'Time cap' : machine.endReason === 'idle' ? 'Stopped, it went quiet' : 'Meeting ended',
-    });
-  }
-
-  function download(): void {
-    const m = meeting;
-    if (!m) return;
-    const file = transcriptFile({
-      startedAt: m.startedAt,
-      lengthMs: view(machine, clock.now(), defaultConfig).elapsedMs,
-      brief: machine.brief,
-      stats: machine.stats,
-      log: m.log,
-    });
-    const url = URL.createObjectURL(new Blob([file], { type: 'text/plain;charset=utf-8' }));
-    const a = doc.createElement('a');
-    a.href = url;
-    a.download = transcriptFilename(m.startedAt);
-    doc.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 
   function again(): void {
@@ -439,10 +393,4 @@ export function startApp(root: HTMLElement): void {
   }
 
   render();
-}
-
-function describeMark(judgments: Judgments | null, verdict: string | null): string {
-  if (!judgments) return '(no check yet)';
-  const p = (n: number | null) => (n === null ? 'n/a' : n.toFixed(2));
-  return `(last check ${verdict ?? 'unsure'}: towardsOutcome ${p(judgments.towardsOutcome)}, onAgenda ${p(judgments.onAgenda)}, smallTalk ${p(judgments.smallTalk)}, steeringBack ${p(judgments.steeringBack)})`;
 }

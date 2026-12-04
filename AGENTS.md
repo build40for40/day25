@@ -59,7 +59,7 @@ From the "Day 25 - plan & brief" page on Superthread.
 - **A graduated grace period, then a pineapple.** On track shows a quiet working cue (green, a waveform). Drift is allowed for 45 seconds with nothing on screen. Then a visual cue says you're in pineapple territory and a pineapple is coming in 90 seconds unless the room gets back on topic. Then the pineapple lights and says "Pineapple", again every minute until the room is back on track. Visual only, no sound. Too much chitchat counts as drift too.
 - **Minimal UI:** one big button, the pineapple, and clear instructions that can collapse.
 - **Stats are just the pineapple count for that meeting,** shown when it ends. Nothing is remembered, so no database, no login.
-- **Never store transcripts.** Transcript text goes to TypeSafe and Anthropic for the checks and nowhere else. The only copy that leaves the tab is an optional download onto the user's own device at the end.
+- **Never store transcripts.** Transcript text goes to TypeSafe and Anthropic for the checks and nowhere else.
 - **Safety limits:** a time cap per meeting, and the credit we put into AssemblyAI is the budget, since transcription costs money and people will leave it on.
 
 ### Decided

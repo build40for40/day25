@@ -334,39 +334,40 @@
 
       <section id="screen-idle" class="screen">
         <h1>Pineapple</h1>
-        <p class="lede">Keeps your meeting on topic, so nobody has to be the one who drags everyone back.</p>
-        <button id="start" class="big" type="button">Start</button>
+        <p class="lede">The friendly fruit that keeps your meeting on topic. Nobody has to play referee.</p>
+        <button id="start" class="big" type="button">Start meeting</button>
         <p id="busy" class="busy" aria-live="polite" hidden></p>
-        <p class="small">Pineapple listens to keep you on topic. Nothing is recorded, and the transcript vanishes when you close the tab.</p>
+        <p class="small">Pineapple only listens while a meeting runs. Nothing is recorded or saved.</p>
         <details id="how" open>
           <summary>How it works</summary>
           <ol>
-            <li>Pop this on the table, press Start and let it use the mic.</li>
-            <li>Say what the meeting is for and what done looks like. Or just type it.</li>
-            <li>Crack on. Wander off topic for too long and the pineapple lights up.</li>
+            <li>Press Start and let me borrow your mic.</li>
+            <li>Tell me the purpose and the outcome you're after.</li>
+            <li>Talk away. Drift off topic and you'll hear a soft chime, then I start to ripen.</li>
           </ol>
         </details>
       </section>
 
       <section id="screen-briefing" class="screen" hidden>
-        <p class="eyebrow">Chaos mode</p>
-        <h2>What's this meeting for, and what does done look like?</h2>
-        <p id="nudge" class="nudge" hidden>Still none the wiser. Tell me what this meeting is for and what done looks like.</p>
+        <p class="eyebrow">Taking your order</p>
+        <h2>What's this meeting for, and what do you want to achieve?</h2>
+        <p id="nudge" class="nudge" hidden>Still waiting for my orders. What's this meeting for, and what do you want to achieve?</p>
         <div id="words" class="words" aria-live="polite"></div>
-        <p id="brief-trouble" class="small" hidden>The brief writer is having a moment. Typing it in the box below always works.</p>
+        <p id="brief-trouble" class="small" hidden>I'm struggling to write the brief. Type it below and we're off.</p>
         <button id="lock" class="big small-big" type="button">Lock it in</button>
-        <p class="small">No need to press anything. Just talk, and I'll start by myself once I've got the gist. Lock it in if you're ready sooner.</p>
+        <p class="small">Or say "pineapple, let's go".</p>
         <details id="paste-box">
           <summary>Rather type it?</summary>
           <form id="paste-form">
             <textarea id="paste" rows="4" placeholder="We're here to pick the campaign name. We're done when everyone signs off on one."></textarea>
-            <button id="paste-go" class="primary" type="submit">Use this</button>
+            <button id="paste-go" class="primary" type="submit">Use this brief</button>
           </form>
         </details>
       </section>
 
       <section id="screen-confirming" class="screen" hidden>
-        <p class="eyebrow">Here's what I heard</p>
+        <p class="eyebrow">Your order</p>
+        <h2>Here's what I heard</h2>
         <dl class="brief">
           <dt>Here to</dt>
           <dd id="purpose"></dd>
@@ -384,20 +385,21 @@
 
       <section id="screen-listening" class="screen" hidden>
         <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        <p class="status">Listening. Carry on.</p>
-        <p id="check-trouble" class="small" hidden>Can't reach the drift judge right now. Still listening, still trying.</p>
+        <p class="status">Fresh and green. Carry on.</p>
+        <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
       </section>
 
       <section id="screen-warning" class="screen" hidden>
         <svg class="pineapple dim" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
         <p class="eyebrow territory">Pineapple territory</p>
         <p id="countdown" class="countdown"></p>
-        <p>Pineapple incoming unless you get back on topic.</p>
+        <p>A pineapple is ripening. Get back on topic to stop it.</p>
       </section>
 
       <section id="screen-pineapple" class="screen" hidden>
         <svg id="pineapple-lit" class="pineapple lit" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
-        <p class="shout" role="status">Pineapple</p>
+        <p class="shout" role="status">Pineapple!</p>
+        <p>Lovely tangent. Now, the point:</p>
       </section>
 
       <section id="glance" class="glance" aria-label="The brief" hidden>
@@ -420,16 +422,15 @@
           <dt>Meeting length</dt><dd id="stat-length"></dd>
         </dl>
         <div class="row">
-          <button id="download" class="primary" type="button">Download transcript</button>
           <button id="again" class="ghost" type="button">New meeting</button>
         </div>
-        <p class="small">The transcript only lives in this tab. Download it now or it's gone when you close it.</p>
+        <p class="small">No transcript kept. What happens in the meeting stays in the meeting.</p>
       </section>
     </main>
 
     <dialog id="brief-editor" class="editor" aria-labelledby="brief-editor-title">
       <form id="brief-form">
-        <h2 id="brief-editor-title">Fix the brief</h2>
+        <h2 id="brief-editor-title">Change the brief</h2>
         <p class="small">Pineapple keeps listening while you tweak it.</p>
         <label>Here to<textarea id="edit-purpose" rows="2" required maxlength="200"></textarea></label>
         <label>Done when<textarea id="edit-outcome" rows="2" required maxlength="200"></textarea></label>
