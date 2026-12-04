@@ -6,16 +6,37 @@
     <meta name="robots" content="noindex">
     <title>Pineapple mic check</title>
     <style>
-      :root { color-scheme: light dark; }
+      :root { color-scheme: light dark; --muted: #6b6b6b; --error: #c0392b; }
       body { margin: 0; padding: 24px 16px; font: 17px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
       main { max-width: 40rem; margin: 0 auto; }
+      button { font: inherit; padding: 12px 20px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
+      button[hidden] { display: none; }
+      .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+      label { display: flex; gap: 6px; align-items: center; }
+      #state { color: var(--muted); }
+      #error { color: var(--error); }
+      #finals p { margin: 0 0 8px; }
+      #finals small { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+      #interim { color: var(--muted); font-style: italic; min-height: 1.55em; }
     </style>
   </head>
   <body>
     <main>
       <h1>Mic check</h1>
-      <button id="start" type="button">Start</button>
-      <p id="words"></p>
+      <p>Press start, allow the mic, and talk. Finished turns land below with their times.</p>
+      <div class="row">
+        <button id="start" type="button">Start</button>
+        <button id="resume" type="button" hidden>Click to resume</button>
+        <button id="stop" type="button" hidden>Stop</button>
+      </div>
+      <div class="row">
+        <label><input id="echo" type="checkbox"> Echo cancellation</label>
+        <label><input id="noise" type="checkbox"> Noise suppression</label>
+      </div>
+      <p id="state">Idle</p>
+      <p id="error" role="alert"></p>
+      <div id="finals" aria-live="polite"></div>
+      <p id="interim"></p>
     </main>
     <script type="module" src="./dev-audio.ts"></script>
   </body>
