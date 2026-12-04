@@ -41,31 +41,35 @@ From the "Day 25 - plan & brief" page on Superthread.
 
 ### The MVP
 
-- **In person only, one language.** Open the site on an iPhone or iPad on the table and grant microphone access.
+- **In person only, one language.** Open the site in a browser on a laptop or iPad on the table and grant microphone access.
 - **Brief it first.** Give it the purpose and desired outcome by voice or by pasting text. An agenda is optional. Outcomes matter more than the agenda.
 - **Two activations:** listening, then goal set. Before the goal is locked in it's in "chaos mode".
 - **Live speech to text,** chunked and sent to an AI check that answers pineapple or no pineapple. A few seconds of latency is fine.
-- **On or off, like a fire alarm.** On track shows a quiet working cue (green, a waveform). Drift lights the pineapple, after a grace period so the speaker can recover. Too much chitchat counts as drift too.
+- **A graduated grace period, then a pineapple.** On track shows a quiet working cue (green, a waveform). Drift is allowed for 45 seconds with nothing on screen. Then a visual cue says you're in pineapple territory and a pineapple is coming in 90 seconds unless the room gets back on topic. Then the pineapple lights and says "Pineapple", again every minute until the room is back on track. Visual only, no sound. Too much chitchat counts as drift too.
 - **Minimal UI:** one big button, the pineapple, and clear instructions that can collapse.
-- **Stats are just the pineapple count** (14 yesterday, 13 today). No database, no login.
-- **Never send transcripts anywhere.** Show the stats only.
-- **Safety limits:** a time cap per meeting and a small budget, since transcription costs money and people will leave it on.
+- **Stats are just the pineapple count for that meeting,** shown when it ends. Nothing is remembered, so no database, no login.
+- **Never store transcripts.** Transcript text goes to TypeSafe and Anthropic for the checks and nowhere else. The only copy that leaves the tab is an optional download onto the user's own device at the end.
+- **Safety limits:** a time cap per meeting, and the credit we put into AssemblyAI is the budget, since transcription costs money and people will leave it on.
 
 ### Decided
 
 - Agencies are the audience, for a sharper story and clearer branding.
 - In-person meetings first. Remote, Zoom or a desktop widget (like Granola) is later.
-- Simple beats clever: the pineapple is on or off.
+- Simple beats clever, but drift isn't a straight on or off: there's a grace period, then a warning, then the pineapple.
 - Leaning towards no manual pineapple button. If there is one, only the meeting creator controls it.
 - Work split: one person on branding and landing page concepts from the brand guidelines, one on architecture and the live transcription flow. A plain big-button UI gets built first and the branded UI replaces it at an agreed time.
-- About 25 transcripts a day are available, so evals exist from the start.
+- 25 transcripts of our own plan and brief meetings are available, so evals exist from the start.
+
+### Settled on the day
+
+- Internal and client meetings both. It doesn't change the design.
+- It plays back its understanding of the brief before it starts, with a chance to edit.
+- Anyone can say "pineapple". If the pineapple isn't lit, that lights it and marks the moment in the transcript as drift the model missed, which feeds the evals. If it's already lit, nothing happens.
+- Claude reads the whole briefing to write the brief (purpose, outcome, context, agenda), then TypeSafe judges drift against it. `docs/architecture.md` has the details.
 
 ### Open questions
 
-- Internal or client meetings? It works in both, but it changes the design.
-- Should it play back its understanding of the brief before it starts?
-- Can people say "pineapple" themselves, or is it AI only?
-- What exactly counts as drift, and how do we tell whether the meeting has a goal and outcome? This is the main technical risk.
+- What exactly counts as drift? The evals on the 25 transcripts are how we find out. This is the main technical risk.
 - Which keyword works across languages, once it goes multilingual?
 
 ### Stretch goals
