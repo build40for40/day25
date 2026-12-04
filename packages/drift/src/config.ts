@@ -35,7 +35,7 @@ export const defaultConfig: DriftConfig = {
   yesAbove: 0.7,
   noBelow: 0.3,
   recoverLeanAbove: 0.5,
-  windowMs: 90 * SECOND,
+  windowMs: 45 * SECOND,
   recoveryWindowMs: 30 * SECOND,
   windowMaxWords: 400,
   checkMinNewWords: 25,

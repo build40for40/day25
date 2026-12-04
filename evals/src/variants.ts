@@ -126,7 +126,8 @@ const voting = (inner: (context: VariantContext) => Judge) => (context: VariantC
 
 export const variants: Record<string, Variant> = {
   baseline: {
-    description: 'The judge as shipped: four questions over the last 90 seconds.',
+    description: 'The judge as first shipped: four questions over the last 90 seconds.',
+    config: { windowMs: 90 * SECOND },
     judge: shipped,
   },
   window45: {
