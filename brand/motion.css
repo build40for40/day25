@@ -1,12 +1,14 @@
-/* The wordmark pour. Needs brand/tokens.css.
-   Base standard, not final: change the --pour-* numbers in tokens.css, or this file, and note it in the PR.
+/* The wordmark pour. OPTIONAL and OFF by default. Needs brand/tokens.css.
+   In tests the movement didn't suit Bagel Fat One, so the wordmark is still and one flat colour unless
+   someone adds data-pour="on". It is here as a reference in case the UX owner wants some kind of animation.
+   Change the --pour-* numbers in tokens.css, or this file, and note it in the PR.
    The spec and a prompt for agents live in motion.wordmarkPour in brand/brand.json.
 
    Markup, one span per letter, --i counting up from 0:
-   <h1 class="wordmark-pour" aria-label="Pineapple">
+   <h1 class="wordmark-pour" data-pour="on" aria-label="Pineapple">
      <span style="--i:0">P</span><span style="--i:1">I</span><span style="--i:2">N</span>...
    </h1>
-   Add data-pour="off" to hold it still (the working screens). */
+   Leave data-pour off (or set it to "off") to keep the wordmark still. */
 
 .wordmark-pour {
   display: flex;
@@ -22,7 +24,7 @@
   color: var(--wordmark);
 }
 
-.wordmark-pour > span {
+.wordmark-pour[data-pour="on"] > span {
   display: inline-block;
   transform-origin: 50% 100%;
   transform: scale(var(--pour-wide), 1);
@@ -30,10 +32,10 @@
   animation-delay: calc(var(--i, 0) * var(--pour-stagger));
 }
 
-.wordmark-pour > span:nth-child(4n + 1) { color: var(--letter-1); }
-.wordmark-pour > span:nth-child(4n + 2) { color: var(--letter-2); }
-.wordmark-pour > span:nth-child(4n + 3) { color: var(--letter-3); }
-.wordmark-pour > span:nth-child(4n + 4) { color: var(--letter-4); }
+.wordmark-pour[data-pour="on"] > span:nth-child(4n + 1) { color: var(--letter-1); }
+.wordmark-pour[data-pour="on"] > span:nth-child(4n + 2) { color: var(--letter-2); }
+.wordmark-pour[data-pour="on"] > span:nth-child(4n + 3) { color: var(--letter-3); }
+.wordmark-pour[data-pour="on"] > span:nth-child(4n + 4) { color: var(--letter-4); }
 
 @keyframes pineapple-pour {
   0%, 100% { transform: scale(var(--pour-wide), 1) translateY(0); }
@@ -41,8 +43,6 @@
   65%      { transform: scale(var(--pour-slump-x), var(--pour-slump-y)) translateY(1%); }
 }
 
-.wordmark-pour[data-pour="off"] > span { animation: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .wordmark-pour > span { animation: none; }
+  .wordmark-pour[data-pour="on"] > span { animation: none; }
 }

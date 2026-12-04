@@ -86,7 +86,7 @@
   --pulse: 1.1s ease-in-out infinite;
   --fade: 0.4s;
 
-  /* Wordmark pour: see brand/motion.css and motion.wordmarkPour in brand.json */
+  /* Wordmark pour: OPTIONAL and off by default. See brand/motion.css and motion.wordmarkPour in brand.json */
   --pour-duration: 4.4s;
   --pour-stagger: 0.22s;
   --pour-wide: 1.12;
