@@ -46,6 +46,21 @@ describe('writeBrief', () => {
     expect(result.agenda).toEqual(['Vote']);
   });
 
+  it('asks for a best guess and treats the flags as enough-to-guess', async () => {
+    create.mockResolvedValue(reply(full));
+    await writeBrief('x', env);
+    const system = create.mock.calls[0]![0].system as string;
+    expect(system).toContain('best guess');
+    expect(system).toContain('12 words or fewer');
+    expect(system).toContain('enough has been said to make a reasonable guess');
+  });
+
+  it('leaves the brief empty and not ready during small talk', async () => {
+    const quiet = { purpose: '', outcome: '', context: '', agenda: [], purposeStated: false, outcomeStated: false };
+    create.mockResolvedValue(reply(quiet));
+    expect(await writeBrief('hi, can you hear me? how was your weekend?', env)).toEqual(quiet);
+  });
+
   it('throws on a refusal and on malformed output', async () => {
     create.mockResolvedValueOnce({ stop_reason: 'refusal', content: [] });
     await expect(writeBrief('x', env)).rejects.toBeInstanceOf(BriefError);
