@@ -6,12 +6,12 @@ A meeting wrangler for agencies and their clients: brief it, and it lights up a 
 
 ```sh
 pnpm install
-pnpm dev        # the landing page, at http://localhost:8787/day25/
+pnpm dev        # the landing page, at http://localhost:8787/pineapple/
 ```
 
 ## Deploy
 
-Live at https://build40for40.com/day25/. Merging to `main` deploys it, and every pull request gets a preview link in a comment.
+Live at https://build40for40.com/pineapple/. Merging to `main` deploys it, and every pull request gets a preview link in a comment.
 
 ## Licence
 

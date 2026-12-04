@@ -28,7 +28,7 @@ jobs:
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: apps/landing
-          path: /day25/
+          path: /pineapple/
           package-manager: ${{ steps.setup.outputs.package-manager }}
 
   deploy:

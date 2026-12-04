@@ -5,10 +5,10 @@ const client = (file: string) => fileURLToPath(new URL(`./src/client/${file}`, i
 
 export default defineConfig({
   root: client(''),
-  base: '/day25/',
+  base: '/pineapple/',
   publicDir: fileURLToPath(new URL('./public', import.meta.url)),
   build: {
-    outDir: fileURLToPath(new URL('./dist/day25', import.meta.url)),
+    outDir: fileURLToPath(new URL('./dist/pineapple', import.meta.url)),
     emptyOutDir: true,
     rollupOptions: {
       input: {

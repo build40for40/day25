@@ -2,7 +2,7 @@
   "name": "landing",
   "version": "0.0.0",
   "private": true,
-  "description": "Pineapple: the page at /day25/ and the Worker behind /day25/api/*.",
+  "description": "Pineapple: the page at /pineapple/ and the Worker behind /pineapple/api/*.",
   "type": "module",
   "scripts": {
     "dev": "pnpm wrangler dev",
