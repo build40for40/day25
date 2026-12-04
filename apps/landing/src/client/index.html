@@ -5,179 +5,231 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Pineapple · Day 25 of 40 for 40</title>
     <meta name="description" content="Pineapple listens to your meeting and lights up when the room drifts off topic, so nobody has to be the one who says it.">
-    <meta name="theme-color" content="#fbf7ef">
+    <meta name="theme-color" content="#19B7C9">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="/brand/pineapple-unlit-cutout.webp">
+    <link rel="stylesheet" href="../../../../brand/tokens.css">
+    <link rel="stylesheet" href="../../../../brand/motion.css">
     <style>
+      /* Painted Pop, from brand/brand.json. Colours, type and sizes come from the tokens in
+         brand/tokens.css. The few names below map the wireframe's roles onto them. */
       :root {
-        color-scheme: light dark;
-        --paper: #fbf7ef;
-        --ink: #1c1a17;
-        --soft: #6b645a;
-        --line: #e4dccd;
-        --pop: #c8421c;
-        --on-pop: #fff;
-        --go: #2f8f5b;
-        --go-wash: #e6f3ea;
-        --warn: #b86b00;
-        --warn-wash: #fbecd2;
-        --pine-wash: #fff4c2;
-        --leaf: #1f7a3a;
-        --pineapple: #f5b92e;
-        --pineapple-glow: #fbe8a6;
-        --night: #16142e;
-        --danger: #b3261e;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #171512;
-          --ink: #f4eee2;
-          --soft: #a59c8e;
-          --line: #332f28;
-          --pop: #ff7a52;
-          --on-pop: #1c1a17;
-          --go: #5cc488;
-          --go-wash: #14251b;
-          --warn: #f0a640;
-          --warn-wash: #2c2110;
-          --pine-wash: #2e2810;
-          --leaf: #6cc463;
-          --danger: #ff8a80;
-        }
+        --soft: color-mix(in srgb, var(--ink) 78%, var(--bg));
+        --line: var(--ink);
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; background: var(--bg); }
       body {
         margin: 0;
         min-height: 100svh;
         display: flex;
         flex-direction: column;
-        background: var(--paper);
+        background: var(--bg);
         color: var(--ink);
-        font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        transition: background-color 0.6s ease;
+        font: 400 var(--text-body)/var(--leading-body) var(--font-body);
       }
-      body[data-look="calm"] { background: var(--go-wash); }
-      body[data-look="ripening"] { background: color-mix(in srgb, var(--go-wash) 50%, var(--warn-wash)); }
-      body[data-look="territory"] { background: var(--warn-wash); }
-      body[data-look="pineapple"] { background: var(--pine-wash); }
       button, textarea { font: inherit; color: inherit; }
-      button { cursor: pointer; }
-      button:disabled { cursor: default; opacity: 0.55; }
-      :focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
+      button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      button:disabled { cursor: default; opacity: 0.6; }
+      :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+      .label, .eyebrow {
+        margin: 0;
+        font: 500 var(--text-label)/1.2 var(--font-mono);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+      }
+
+      /* The bar */
       .bar {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+        gap: var(--space-3);
+        width: 100%;
+        max-width: var(--page-width);
+        margin: 0 auto;
+        padding: max(var(--space-3), env(safe-area-inset-top)) var(--gutter) var(--space-3);
       }
-      .mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: -0.01em; }
-      .mark svg { width: 20px; height: 28px; }
-      .timer { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; font-size: 0.95rem; }
-      .timer b { color: var(--ink); font-weight: 600; }
-      .bar .ghost { padding: 6px 14px; font-size: 0.9rem; }
+      body[data-screen="idle"] .mark { visibility: hidden; }
+      .mark { font: 400 24px/1 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; }
+      .timer { margin-left: auto; white-space: nowrap; font: 500 14px/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+      .timer b { font-weight: 500; font-size: 18px; }
+      .bar .ghost { white-space: nowrap; min-height: var(--tap-small); padding: 0 var(--space-4); font-size: 15px; }
 
       main {
         flex: 1;
         width: 100%;
         max-width: 40rem;
         margin: 0 auto;
-        padding: 8px 16px 32px;
+        padding: var(--space-2) var(--gutter) var(--space-6);
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
-      .screen { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
-      h1, h2 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
-      h1 { font-size: clamp(2.6rem, 12vw, 4.2rem); }
-      h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+      .screen { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-4); }
+      h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; text-wrap: balance; }
+      h1 { font-size: var(--text-hero); line-height: var(--leading-display); }
+      h2 { font-size: clamp(1.75rem, 7vw, 2.6rem); line-height: 0.95; }
       p { margin: 0; text-wrap: pretty; }
-      .lede { color: var(--soft); max-width: 28rem; }
-      .small { color: var(--soft); font-size: 0.9rem; max-width: 30rem; }
-      .eyebrow { color: var(--soft); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+      .lede { max-width: 28rem; font-size: 19px; font-weight: 500; }
+      .small { font-size: 15px; max-width: 30rem; }
 
+      /* Buttons: pills, 56px, Night. The big one is 80px and full width. */
+      .big, .primary, .ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        border-radius: var(--radius-pill);
+        font: 700 var(--text-button)/1 var(--font-body);
+        transition: transform 0.12s ease;
+      }
+      .big:active:not(:disabled), .primary:active:not(:disabled), .ghost:active:not(:disabled) { transform: scale(0.97); }
       .big {
-        width: min(64vw, 15rem);
-        aspect-ratio: 1;
+        width: 100%;
+        max-width: 26rem;
+        min-height: var(--tap-big);
+        padding: 0 var(--space-6);
         border: 0;
-        border-radius: 50%;
-        background: var(--pop);
-        color: var(--on-pop);
-        font-size: clamp(1.4rem, 6vw, 1.8rem);
-        font-weight: 700;
-        box-shadow: 0 10px 30px color-mix(in srgb, var(--pop) 35%, transparent);
-        transition: transform 0.15s ease;
+        background: var(--night);
+        color: var(--cream);
+        font-size: 20px;
       }
-      .big:active:not(:disabled) { transform: scale(0.96); }
-      .big.small-big { width: min(52vw, 12rem); font-size: clamp(1.2rem, 5vw, 1.5rem); }
-      .primary, .ghost {
-        min-height: 48px;
-        padding: 10px 22px;
-        border-radius: 999px;
-        font-weight: 600;
-      }
-      .primary { border: 0; background: var(--pop); color: var(--on-pop); }
-      .ghost { border: 1px solid var(--line); background: transparent; }
-      .ghost:hover:not(:disabled) { border-color: var(--ink); }
-      .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .primary { min-height: var(--tap); padding: 0 var(--space-6); border: 0; background: var(--night); color: var(--bg); }
+      .ghost { min-height: var(--tap); padding: 0 var(--space-5); border: var(--stroke) solid var(--ink); background: transparent; color: var(--ink); }
+      .row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 
       .notice {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 8px 12px;
-        margin: 0 0 16px;
-        padding: 12px 16px;
-        border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
-        border-radius: 14px;
-        color: var(--danger);
+        gap: var(--space-2) var(--space-3);
+        margin: 0 0 var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-card);
+        background: var(--night);
+        color: var(--cream);
         text-align: center;
+        font-weight: 500;
       }
-      .notice button { padding: 6px 16px; min-height: 40px; }
+      .notice button { min-height: var(--tap-small); border-color: var(--cream); color: var(--cream); }
 
-      details { width: 100%; max-width: 30rem; text-align: left; }
-      summary { cursor: pointer; color: var(--soft); font-weight: 600; text-align: center; padding: 8px; }
-      ol { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
-
-      .words {
+      /* Cards: 24px corners, a 2px Night outline */
+      details {
         width: 100%;
-        min-height: 7.5em;
-        max-height: 34svh;
-        overflow-y: auto;
-        padding: 14px 16px;
-        border: 1px solid var(--line);
-        border-radius: 16px;
+        max-width: 30rem;
+        border: var(--stroke) solid var(--ink);
+        border-radius: var(--radius-card);
         text-align: left;
-        font-size: 1.05rem;
-        overflow-wrap: anywhere;
       }
-      .words p + p { margin-top: 6px; }
-      .words .interim, .words .placeholder { color: var(--soft); font-style: italic; }
-      .nudge { padding: 8px 14px; border-radius: 12px; background: var(--warn-wash); color: var(--ink); }
-      form { display: grid; gap: 10px; margin-top: 8px; }
-      textarea {
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--tap-small);
+        padding: 0 var(--space-4);
+        cursor: pointer;
+        list-style: none;
+        font: 500 var(--text-label)/1.2 var(--font-mono);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+      }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { content: "+"; margin-left: var(--space-2); font-size: 16px; }
+      details[open] summary::after { content: "−"; }
+      details > :not(summary) { margin: 0 var(--space-4) var(--space-4); }
+      ol { padding-left: 1.4em; display: grid; gap: var(--space-2); }
+      ol li::marker { font: 400 18px var(--font-display); }
+
+      /* The idle hero: the giant wordmark pours behind the pineapple, and the pineapple overlaps it. */
+      .hero { position: relative; display: grid; place-items: center; width: 100%; margin-bottom: calc(-1 * var(--space-4)); }
+      .hero .wordmark-pour { grid-area: 1 / 1; align-self: start; margin-top: 6%; font-size: min(var(--text-wordmark), 17cqi); }
+      .hero { overflow-x: clip; container-type: inline-size; }
+      .hero .fruit { grid-area: 1 / 1; width: min(46vw, 15rem); margin-top: clamp(2.6rem, 11vw, 7rem); margin-bottom: var(--space-5); }
+
+      /* The pineapple: two cut-out renders stacked, unlit and lit, in the same box so nothing
+         jumps. A soft shadow sits on the floor under it. */
+      .fruit {
+        --ripeness: 0;
+        position: relative;
+        width: min(40vw, 13rem);
+        aspect-ratio: 681 / 1040;
+        isolation: isolate;
+      }
+      .fruit::after {
+        content: "";
+        position: absolute;
+        left: 12%;
+        right: 12%;
+        bottom: -3%;
+        height: 7%;
+        z-index: -1;
+        border-radius: 50%;
+        background: var(--night);
+        opacity: 0.22;
+        filter: blur(6px);
+      }
+      .fruit img {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        min-height: 6em;
-        padding: 12px 14px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: transparent;
-        resize: vertical;
+        height: 100%;
+        transition: opacity var(--fade) ease, filter 0.6s ease;
       }
+      .fruit .lit { opacity: 0; }
+      /* It ripens with the stage: green on track, turning while drifting, ripening through the warning, then lit. */
+      .fruit.unripe .unlit { filter: hue-rotate(30deg) saturate(0.95); }
+      .fruit.turning .unlit { filter: hue-rotate(15deg); }
+      .fruit.ripening .unlit { filter: hue-rotate(calc((1 - var(--ripeness)) * 15deg)); }
+      .fruit.ripening .lit { opacity: calc(var(--ripeness) * 0.5); }
+      .fruit.lit .lit { opacity: 1; }
+      .fruit.lit::before {
+        content: "";
+        position: absolute;
+        inset: 18% -18% 2%;
+        z-index: -1;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, var(--accent), transparent);
+        opacity: 0.7;
+        animation: halo var(--pulse);
+      }
+      @keyframes halo { 0%, 100% { transform: scale(0.92); opacity: 0.55; } 50% { transform: scale(1.06); opacity: 0.85; } }
+      .fruit.flash { animation: pop var(--pop), wobble 0.9s ease-in-out 0.5s 2; }
+      @keyframes pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+      @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+      .fruit.bob { animation: bob 3.2s ease-in-out infinite; }
+      @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-      .brief { width: 100%; max-width: 30rem; margin: 0; display: grid; gap: 4px; text-align: left; }
-      .brief dt { color: var(--soft); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-      .brief dd { margin: 0 0 12px; font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-      .brief dd.agenda { font-size: 1rem; font-weight: 400; }
-
-      .wave { display: flex; align-items: center; gap: 8px; height: 120px; }
+      /* The table panel: Night with a Mint waveform while it listens, Cobalt in pineapple
+         territory, Sunshine when the pineapple lights. Readable from across the table. */
+      .table-panel {
+        width: 100%;
+        max-width: 30rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 22px;
+        border-radius: var(--radius-panel);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .table-panel.territory { --bg: var(--cobalt); --ink: var(--cream); }
+      .table-panel .status { font-size: 20px; font-weight: 700; }
+      .table-panel .small { color: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+      .table-panel .eyebrow { color: var(--sunshine); }
+      .wave { display: flex; align-items: center; gap: 8px; height: 64px; }
       .wave span {
-        width: 12px;
+        width: 10px;
         height: 30%;
-        border-radius: 6px;
-        background: var(--go);
-        animation: wave 1.4s ease-in-out infinite;
+        border-radius: var(--radius-pill);
+        background: var(--mint);
+        animation: wave 1.6s ease-in-out infinite;
       }
       .wave span:nth-child(2) { animation-delay: -1.1s; }
       .wave span:nth-child(3) { animation-delay: -0.8s; }
@@ -185,19 +237,79 @@
       .wave span:nth-child(5) { animation-delay: -0.2s; }
       @keyframes wave { 0%, 100% { height: 22%; } 50% { height: 90%; } }
       body[data-deaf] .wave span { animation-play-state: paused; opacity: 0.35; }
-      .eyebrow.ripening { color: color-mix(in srgb, var(--go) 50%, var(--warn)); }
-      .status { color: var(--go); font-weight: 600; font-size: 1.15rem; }
+      .countdown {
+        font: 400 var(--text-numeral)/var(--leading-numeral) var(--font-display);
+        font-variant-numeric: tabular-nums;
+        color: var(--sunshine);
+      }
+      .shout { font: 400 clamp(2.4rem, 10.5vw, 5.2rem)/var(--leading-display) var(--font-display); text-transform: uppercase; }
+      .table-panel[data-lit="true"] { padding-block: var(--space-6); }
+      @media (min-width: 700px) {
+        .fruit { width: 17rem; }
+        .table-panel { max-width: 40rem; }
+        .table-panel .status { font-size: 24px; }
+      }
+      .table-panel[data-lit="true"] p:not(.shout) { font-size: 19px; font-weight: 700; }
 
-      .glance { width: 100%; max-width: 34rem; margin: 24px auto 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: left; }
-      .glance-brief { width: 100%; margin: 0; display: grid; gap: 10px; }
+      /* Briefing */
+      .words {
+        width: 100%;
+        min-height: 7.5em;
+        max-height: 34svh;
+        overflow-y: auto;
+        padding: 18px 22px;
+        border-radius: var(--radius-panel);
+        background: var(--night);
+        color: var(--cream);
+        text-align: left;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+      }
+      .words p + p { margin-top: 6px; }
+      .words .interim, .words .placeholder { color: color-mix(in srgb, var(--cream) 72%, var(--night)); }
+      .words .placeholder::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: var(--mint); animation: blink 1.6s ease-in-out infinite; }
+      @keyframes blink { 50% { opacity: 0.3; } }
+      .nudge { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--cream); color: var(--night); font-weight: 700; }
+      form { display: grid; gap: var(--space-3); }
+      textarea {
+        width: 100%;
+        min-height: 6em;
+        padding: var(--space-3) var(--space-4);
+        border: var(--stroke) solid var(--night);
+        border-radius: 18px;
+        background: var(--cream);
+        color: var(--night);
+        resize: vertical;
+      }
+      textarea::placeholder { color: color-mix(in srgb, var(--night) 62%, var(--cream)); }
+
+      /* Confirming: the brief, played back as a card */
+      .brief {
+        width: 100%;
+        max-width: 30rem;
+        margin: 0;
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-1);
+        border: var(--stroke) solid var(--ink);
+        border-radius: var(--radius-card);
+        text-align: left;
+      }
+      .brief dt { font: 500 var(--text-label)/1.2 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+      .brief dd { margin: 0 0 var(--space-3); font-size: clamp(1.3rem, 5vw, 1.6rem); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+      .brief dd:last-child { margin-bottom: 0; }
+      .brief dd.agenda { font-size: 17px; font-weight: 500; }
+
+      /* The brief at a glance, under the pineapple */
+      .glance { width: 100%; max-width: 34rem; margin: var(--space-5) auto 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: left; }
+      .glance-brief { width: 100%; margin: 0; display: grid; gap: var(--space-3); }
       .glance-brief div { min-width: 0; }
-      .glance-brief dt { color: var(--soft); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+      .glance-brief dt { font: 500 var(--text-label)/1.2 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
       .glance-brief dd {
         margin: 0;
         font-size: clamp(1.35rem, 5.4vw, 2.1rem);
-        font-weight: 650;
+        font-weight: 700;
         line-height: 1.2;
-        letter-spacing: -0.01em;
         overflow-wrap: anywhere;
         display: -webkit-box;
         -webkit-box-orient: vertical;
@@ -205,23 +317,28 @@
         line-clamp: 2;
         overflow: hidden;
       }
-      .glance-agenda { width: 100%; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+      .glance-agenda { width: 100%; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
       .glance-agenda li {
         max-width: 100%;
-        padding: 3px 12px;
-        border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-        border-radius: 999px;
-        font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 var(--space-3);
+        border: var(--stroke) solid var(--ink);
+        border-radius: var(--radius-pill);
+        font: 500 var(--text-label)/1.2 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .glance-agenda li.more { border-style: dashed; color: var(--soft); }
-      .glance .ghost { min-height: 40px; padding: 6px 16px; font-size: 0.9rem; border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+      .glance-agenda li.more { border-style: dashed; }
+      .glance .ghost { min-height: var(--tap-small); font-size: 15px; }
       body[data-look="calm"] .glance,
-      body[data-look="ripening"] .glance { max-width: 30rem; gap: 8px; }
+      body[data-look="ripening"] .glance { max-width: 30rem; gap: var(--space-2); }
       body[data-look="calm"] .glance-brief,
-      body[data-look="ripening"] .glance-brief { gap: 6px; text-align: center; }
+      body[data-look="ripening"] .glance-brief { gap: var(--space-2); text-align: center; }
       body[data-look="calm"] .glance-brief div,
       body[data-look="ripening"] .glance-brief div {
         display: -webkit-box;
@@ -232,13 +349,11 @@
         line-height: 1.35;
       }
       body[data-look="calm"] .glance-brief dt,
-      body[data-look="ripening"] .glance-brief dt { display: inline; margin-right: 6px; font-size: 0.72rem; }
+      body[data-look="ripening"] .glance-brief dt { display: inline; margin-right: 6px; }
       body[data-look="calm"] .glance-brief dd,
-      body[data-look="ripening"] .glance-brief dd { display: inline; font-size: 1rem; font-weight: 500; color: var(--soft); }
+      body[data-look="ripening"] .glance-brief dd { display: inline; font-size: 17px; font-weight: 500; }
       body[data-look="calm"] .glance-agenda,
       body[data-look="ripening"] .glance-agenda { justify-content: center; }
-      body[data-look="calm"] .glance-agenda li,
-      body[data-look="ripening"] .glance-agenda li { font-size: 0.85rem; padding: 1px 10px; color: var(--soft); }
       @media (min-width: 900px) {
         .glance { max-width: 44rem; }
         .glance-brief dd { font-size: 2.3rem; }
@@ -247,73 +362,60 @@
       .editor {
         width: min(calc(100% - 32px), 32rem);
         max-height: calc(100svh - 32px);
-        padding: 20px;
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        background: var(--paper);
+        padding: var(--space-5);
+        border: var(--stroke) solid var(--night);
+        border-radius: var(--radius-panel);
+        background: var(--bg);
         color: var(--ink);
         overflow-y: auto;
       }
-      .editor::backdrop { background: color-mix(in srgb, #000 45%, transparent); }
-      .editor form { margin: 0; gap: 14px; }
-      .editor h2 { font-size: 1.5rem; }
-      .editor label { display: grid; gap: 6px; font-weight: 600; }
-      .editor label span { color: var(--soft); font-weight: 400; font-size: 0.85rem; }
-      .editor textarea { min-height: 0; }
+      .editor::backdrop { background: color-mix(in srgb, var(--night) 55%, transparent); }
+      .editor form { margin: 0; gap: var(--space-4); }
+      .editor h2 { font-size: 2rem; }
+      .editor label { display: grid; gap: 6px; font: 500 var(--text-label)/1.2 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+      .editor label span { font: 400 15px/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
+      .editor textarea { min-height: 0; font: 400 var(--text-body)/var(--leading-body) var(--font-body); letter-spacing: 0; text-transform: none; }
       .editor .row { justify-content: flex-end; }
 
-      .pineapple { width: min(48vw, 220px); height: auto; overflow: visible; }
-      #screen-listening .pineapple,
-      #screen-drifting .pineapple,
-      #screen-warning .pineapple { width: min(30vw, 150px); }
-      /* The pineapple ripens with the stage: unripe (On track), turning (Drifting),
-         ripening (Warning, driven by --ripeness from 0 to 1) and lit (Pineapple). */
-      @property --body { syntax: "<color>"; inherits: true; initial-value: #f5b92e; }
-      .pineapple {
-        --unripe: color-mix(in srgb, var(--leaf) 75%, var(--pineapple-glow));
-        --turning: color-mix(in srgb, var(--leaf) 45%, var(--pineapple));
-        --leaves: var(--leaf);
-        --scales: color-mix(in srgb, var(--body) 60%, var(--night));
-        transition: --body 0.6s ease;
+      /* Ended: the scoreboard, the one Night band on the page */
+      .scoreboard {
+        width: 100%;
+        max-width: 30rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-6) var(--space-5);
+        border-radius: var(--radius-panel);
+        background: var(--night);
+        color: var(--cream);
       }
-      .pineapple.unripe { --body: var(--unripe); }
-      .pineapple.turning { --body: var(--turning); }
-      .pineapple.ripening { --body: color-mix(in srgb, var(--pineapple) calc(var(--ripeness, 0) * 100%), var(--turning)); }
-      .pineapple.lit {
-        --body: var(--pineapple);
-        filter: drop-shadow(0 0 28px color-mix(in srgb, var(--pineapple-glow) 70%, var(--pineapple)));
+      .numeral {
+        display: grid;
+        place-items: center;
+        min-width: 1.3em;
+        font: 400 var(--text-numeral)/var(--leading-numeral) var(--font-display);
+        color: var(--sunshine);
       }
-      /* Each stage has its own pineapple, so start it from the colour of the stage before. */
-      @starting-style {
-        .pineapple.unripe { --body: var(--turning); }
-        .pineapple.turning { --body: var(--unripe); }
-        .pineapple.ripening { --body: var(--turning); }
+      .numeral.zero {
+        width: 1.5em;
+        height: 1.5em;
+        padding-top: 0.08em;
+        border-radius: 50%;
+        background: var(--bubblegum);
+        color: var(--cream);
+        transform: rotate(-8deg);
       }
-      @supports not (color: color-mix(in srgb, red calc(0.5 * 100%), blue)) {
-        .pineapple.unripe { --body: #569555; --scales: #2f5a3a; }
-        .pineapple.turning { --body: #959d33; --scales: #5b6028; }
-        .pineapple.ripening { --body: #c8ab30; --scales: #7a6a2a; }
-        .pineapple.lit { --body: #f5b92e; --scales: #9a7a2a; filter: drop-shadow(0 0 28px #f8d06a); }
-      }
-      .pineapple.flash { animation: flash 0.9s cubic-bezier(0.2, 1.4, 0.4, 1); }
-      @keyframes flash {
-        0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
-        60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
-        100% { transform: scale(1) rotate(0); }
-      }
-      .territory { color: var(--warn); }
-      .countdown { font-size: clamp(3rem, 16vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--warn); }
-      .shout { font-size: clamp(3rem, 15vw, 5.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+      .scoreboard h2 { font-size: clamp(1.6rem, 6.5vw, 2.4rem); }
+      .party { animation: party 0.8s ease-in-out 1; }
+      @keyframes party { 0%, 100% { translate: 0 0; } 40% { translate: 0 -14px; } 70% { translate: 0 4px; } }
+      .stats { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-4); text-align: left; }
+      .stats dt { font: 500 var(--text-label)/1.6 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+      .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-      .stats { width: 100%; max-width: 26rem; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; text-align: left; }
-      .stats dt { color: var(--soft); }
-      .stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-      .party { animation: party 0.8s ease-in-out 3; }
-      @keyframes party { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.05); } 75% { transform: rotate(4deg) scale(1.05); } }
+      .busy { font-weight: 500; }
 
-      .busy { color: var(--soft); }
-
-      footer { padding: 16px 16px max(16px, env(safe-area-inset-bottom)); color: var(--soft); font-size: 0.85rem; text-align: center; }
+      footer { padding: var(--space-4) var(--gutter) max(var(--space-4), env(safe-area-inset-bottom)); font-size: 14px; text-align: center; }
       footer a { color: inherit; }
 
       .debug {
@@ -321,45 +423,28 @@
         max-width: 60rem;
         margin: 0 auto;
         padding: 12px 16px 24px;
-        border-top: 1px dashed var(--line);
-        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        border-top: var(--stroke) dashed var(--ink);
+        font: 13px/1.45 var(--font-mono);
         text-align: left;
       }
-      .debug summary { text-align: left; padding: 4px 0; }
+      .debug, .debug details { max-width: 60rem; border: 0; border-radius: 0; }
+      .debug { border-top: var(--stroke) dashed var(--ink); }
+      .debug summary { justify-content: flex-start; padding: 4px 0; }
       .debug .row { justify-content: flex-start; gap: 6px; margin: 6px 0; }
-      .debug button, .debug select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
-      .debug button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      .debug button, .debug select { font: inherit; padding: 4px 10px; border: var(--stroke) solid var(--ink); border-radius: var(--radius-pill); background: transparent; color: inherit; }
+      .debug button[aria-pressed="true"] { background: var(--night); color: var(--cream); }
       .debug pre { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
       @media (prefers-reduced-motion: reduce) {
-        .wave span, .pineapple.flash, .party { animation: none; }
-        .pineapple { transition: none; }
+        .wave span, .fruit.flash, .fruit.bob, .fruit.lit::before, .party, .words .placeholder::before { animation: none; }
+        .fruit img { transition: none; }
         .wave span { height: 50%; }
       }
     </style>
   </head>
-  <body data-look="plain">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <defs>
-        <clipPath id="pineapple-body">
-          <ellipse cx="50" cy="94" rx="30" ry="40" />
-        </clipPath>
-        <symbol id="pineapple-art" viewBox="0 0 100 140">
-          <g style="fill: var(--leaves, #3f8f3a)">
-            <path d="M50 58 L30 14 L44 40 L40 4 L52 34 L60 2 L58 38 L74 12 L64 46 L84 30 L62 58 Z" />
-            <path d="M50 58 L18 34 L40 52 Z" />
-          </g>
-          <ellipse cx="50" cy="94" rx="30" ry="40" style="fill: var(--body, #f5c518)" />
-          <g clip-path="url(#pineapple-body)" style="stroke: var(--scales, #b7860b)" stroke-width="2.5" fill="none">
-            <path d="M0 60 L100 160 M0 80 L80 160 M0 100 L60 160 M0 40 L100 140 M0 20 L100 120 M10 10 L100 100 M30 10 L100 80" />
-            <path d="M100 60 L0 160 M100 80 L20 160 M100 100 L40 160 M100 40 L0 140 M100 20 L0 120 M90 10 L0 100 M70 10 L0 80" />
-          </g>
-        </symbol>
-      </defs>
-    </svg>
-
+  <body data-look="plain" data-finish="lagoon">
     <header class="bar">
-      <span class="mark"><svg class="pineapple lit" aria-hidden="true"><use href="#pineapple-art" /></svg>Pineapple</span>
+      <span class="mark" id="mark">Pineapple</span>
       <span class="timer" id="timer" hidden></span>
       <button id="stop" class="ghost" type="button" hidden>End meeting</button>
     </header>
@@ -368,7 +453,13 @@
       <p id="notice" class="notice" role="alert" hidden><span id="notice-text"></span><button id="notice-action" class="ghost" type="button" hidden></button></p>
 
       <section id="screen-idle" class="screen">
-        <h1>Pineapple</h1>
+        <h1 class="sr-only">Pineapple</h1>
+        <div class="hero">
+          <div class="wordmark-pour" aria-hidden="true"><span style="--i:0">P</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">E</span><span style="--i:4">A</span><span style="--i:5">P</span><span style="--i:6">P</span><span style="--i:7">L</span><span style="--i:8">E</span></div>
+          <div class="fruit bob" role="img" aria-label="The pineapple, quiet">
+            <img class="unlit" src="/brand/pineapple-unlit-cutout.webp" width="681" height="1040" alt="">
+          </div>
+        </div>
         <p class="lede">The friendly fruit that keeps your meeting on topic. Nobody has to play referee.</p>
         <button id="start" class="big" type="button">Start meeting</button>
         <p id="busy" class="busy" aria-live="polite" hidden></p>
@@ -389,7 +480,7 @@
         <p id="nudge" class="nudge" hidden>Still waiting for my orders. What's this meeting for, and what do you want to achieve?</p>
         <div id="words" class="words" aria-live="polite"></div>
         <p id="brief-trouble" class="small" hidden>I'm struggling to write the brief. Type it below and we're off.</p>
-        <button id="lock" class="big small-big" type="button">Lock it in</button>
+        <button id="lock" class="big" type="button">Lock it in</button>
         <p class="small">Or say "pineapple, let's go".</p>
         <details id="paste-box">
           <summary>Rather type it?</summary>
@@ -419,31 +510,48 @@
       </section>
 
       <section id="screen-listening" class="screen" hidden>
-        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        <svg class="pineapple unripe" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
-        <p class="status">Fresh and green. Carry on.</p>
-        <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
+        <div class="fruit unripe bob" role="img" aria-label="The pineapple, quiet">
+          <img class="unlit" src="/brand/pineapple-unlit-cutout.webp" width="681" height="1040" alt="">
+        </div>
+        <div class="table-panel">
+          <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="status">Fresh and green. Carry on.</p>
+          <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
+        </div>
       </section>
 
       <section id="screen-drifting" class="screen" hidden>
-        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        <svg class="pineapple turning" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
-        <p class="eyebrow ripening">Starting to ripen</p>
-        <p>That sounds like a tangent. Steer back and I'll stay green.</p>
-        <p id="check-trouble-drifting" class="small" hidden>I can't check for drift right now. Still listening.</p>
+        <div class="fruit turning bob" role="img" aria-label="The pineapple, starting to ripen">
+          <img class="unlit" src="/brand/pineapple-unlit-cutout.webp" width="681" height="1040" alt="">
+        </div>
+        <div class="table-panel">
+          <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="eyebrow">Starting to ripen</p>
+          <p class="status">That sounds like a tangent. Steer back and I'll stay green.</p>
+          <p id="check-trouble-drifting" class="small" hidden>I can't check for drift right now. Still listening.</p>
+        </div>
       </section>
 
       <section id="screen-warning" class="screen" hidden>
-        <svg id="pineapple-ripening" class="pineapple ripening" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
-        <p class="eyebrow territory">Pineapple territory</p>
-        <p id="countdown" class="countdown"></p>
-        <p>A pineapple is ripening. Get back on topic to stop it.</p>
+        <div id="pineapple-ripening" class="fruit ripening" role="img" aria-label="The pineapple, ripening">
+          <img class="unlit" src="/brand/pineapple-unlit-cutout.webp" width="681" height="1040" alt="">
+          <img class="lit" src="/brand/pineapple-lit-cutout.webp" width="681" height="1040" alt="">
+        </div>
+        <div class="table-panel territory">
+          <p class="eyebrow">Pineapple territory</p>
+          <p id="countdown" class="countdown"></p>
+          <p class="status">A pineapple is ripening. Get back on topic to stop it.</p>
+        </div>
       </section>
 
       <section id="screen-pineapple" class="screen" hidden>
-        <svg id="pineapple-lit" class="pineapple lit" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
-        <p class="shout" role="status">Pineapple!</p>
-        <p>Lovely tangent. Now, the point:</p>
+        <div id="pineapple-lit" class="fruit lit" role="img" aria-label="The pineapple, lit up">
+          <img class="lit" src="/brand/pineapple-lit-cutout.webp" width="681" height="1040" alt="">
+        </div>
+        <div class="table-panel" data-lit="true">
+          <p class="shout" role="status">Pineapple!</p>
+          <p>Lovely tangent. Now, the point:</p>
+        </div>
       </section>
 
       <section id="glance" class="glance" aria-label="The brief" hidden>
@@ -457,16 +565,19 @@
 
       <section id="screen-ended" class="screen" hidden>
         <p class="eyebrow">That's a wrap</p>
-        <h2 id="score"></h2>
-        <p id="end-reason" class="lede"></p>
-        <dl class="stats">
-          <dt>Pineapples</dt><dd id="stat-pineapples"></dd>
-          <dt>Called by the room</dt><dd id="stat-room"></dd>
-          <dt>In pineapple territory</dt><dd id="stat-territory"></dd>
-          <dt>Meeting length</dt><dd id="stat-length"></dd>
-        </dl>
+        <div class="scoreboard">
+          <p id="score-num" class="numeral" aria-hidden="true"></p>
+          <h2 id="score"></h2>
+          <p id="end-reason"></p>
+          <dl class="stats">
+            <dt>Pineapples</dt><dd id="stat-pineapples"></dd>
+            <dt>Called by the room</dt><dd id="stat-room"></dd>
+            <dt>In pineapple territory</dt><dd id="stat-territory"></dd>
+            <dt>Meeting length</dt><dd id="stat-length"></dd>
+          </dl>
+        </div>
         <div class="row">
-          <button id="again" class="ghost" type="button">New meeting</button>
+          <button id="again" class="primary" type="button">New meeting</button>
         </div>
         <p class="small">No transcript kept. What happens in the meeting stays in the meeting.</p>
       </section>

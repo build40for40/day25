@@ -142,12 +142,15 @@
       "status": "Draft hero renders, made with Gemini from Ben's glossy vinyl render and the picked OpenAI and Gemini 'on the table' and 'lit up' images. Free to replace with a better render, keeping the same file names.",
       "style": "A chubby, glossy vinyl pineapple speaker: soft rounded diamond bumps, fat dark green leaves, a band of small round speaker holes, a ring of light at the base. Pineapple and Leaf colours. No face.",
       "files": [
-        { "path": "apps/landing/public/day25/brand/pineapple-unlit.jpg", "url": "/day25/brand/pineapple-unlit.jpg", "state": "Quiet: listening and on track. Glossy yellow, dim base ring", "size": "1045 x 1400, on a flat Lagoon backdrop" },
-        { "path": "apps/landing/public/day25/brand/pineapple-lit.jpg", "url": "/day25/brand/pineapple-lit.jpg", "state": "The pineapple moment: glowing from inside, bright ring and seams", "size": "1045 x 1400, on a flat Lagoon backdrop" }
+        { "path": "apps/landing/public/brand/pineapple-unlit.jpg", "url": "/day25/brand/pineapple-unlit.jpg", "state": "Quiet: listening and on track. Glossy yellow, dim base ring", "size": "1045 x 1400, on a flat Lagoon backdrop" },
+        { "path": "apps/landing/public/brand/pineapple-lit.jpg", "url": "/day25/brand/pineapple-lit.jpg", "state": "The pineapple moment: glowing from inside, bright ring and seams", "size": "1045 x 1400, on a flat Lagoon backdrop" },
+        { "path": "apps/landing/public/brand/pineapple-unlit-cutout.webp", "url": "/day25/brand/pineapple-unlit-cutout.webp", "state": "The unlit render cut out of its backdrop. What the app uses", "size": "681 x 1040, transparent" },
+        { "path": "apps/landing/public/brand/pineapple-lit-cutout.webp", "url": "/day25/brand/pineapple-lit-cutout.webp", "state": "The lit render cut out of its backdrop, scaled and placed to match the unlit one exactly", "size": "681 x 1040, transparent" }
       ],
       "howToUse": [
         "Swap the two images when the state changes: unlit while listening or on track, lit when the pineapple lights. Cross-fade over 0.2s, or pop it with --pop",
-        "Both are on the Lagoon backdrop (#19B7C9), so put them on a Lagoon screen or a Lagoon panel. For another backdrop, cut the object out or ask for a new render on that colour",
+        "Both are on the Lagoon backdrop (#19B7C9), so put them on a Lagoon screen or a Lagoon panel. For another backdrop, use the cutouts or ask for a new render on that colour",
+        "The app uses the cutouts, so the ripening tint (hue-rotate on the unlit fruit) touches only the fruit and a soft Night floor shadow sits under it. Remake both cutouts together from new renders so they still line up",
         "Keep the same size and position in both states so nothing jumps",
         "Add width and height to the img tag and a text alternative: 'The pineapple, quiet' and 'The pineapple, lit up'"
       ]

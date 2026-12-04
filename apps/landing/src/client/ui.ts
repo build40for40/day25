@@ -234,6 +234,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     editAgenda: $<HTMLTextAreaElement>('edit-agenda'),
     editCancel: $<HTMLButtonElement>('edit-cancel'),
     score: $('score'),
+    scoreNum: $('score-num'),
     endReason: $('end-reason'),
     statPineapples: $('stat-pineapples'),
     statRoom: $('stat-room'),
@@ -355,8 +356,12 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     if (screen !== currentScreen) {
       for (const [name, section] of Object.entries(screens)) show(section, name === screen);
       doc.body.dataset.look = LOOKS[screen];
+      doc.body.dataset.screen = screen;
       if (screen === 'briefing') el.paste.value = '';
-      if (screen === 'ended') el.score.classList.toggle('party', model.stats.pineapples === 0);
+      if (screen === 'ended') {
+        el.scoreNum.classList.toggle('zero', model.stats.pineapples === 0);
+        el.scoreNum.classList.toggle('party', model.stats.pineapples === 0);
+      }
       currentScreen = screen;
     }
 
@@ -419,6 +424,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         break;
       case 'ended':
         setText(el.score, scoreLine(model.stats.pineapples));
+        setText(el.scoreNum, String(model.stats.pineapples));
         setText(el.endReason, endReasonLine(model.endReason, model.endNote));
         setText(el.statPineapples, String(model.stats.pineapples));
         setText(el.statRoom, String(model.stats.calledByRoom));
