@@ -109,6 +109,21 @@ const atomic =
     return judgments;
   };
 
+const VOTES = 4;
+
+const voting = (inner: (context: VariantContext) => Judge) => (context: VariantContext): Judge => {
+  const judge = inner(context);
+  const recent: number[] = [];
+  return async (brief, window) => {
+    const judgments = await judge(brief, window);
+    const verdict = judgments.verdict ?? verdictFor(judgments, defaultConfig);
+    recent.push(verdict === 'off' ? 1 : verdict === 'unsure' ? 0.5 : 0);
+    if (recent.length > VOTES) recent.shift();
+    const mean = recent.reduce((a, b) => a + b, 0) / recent.length;
+    return { ...judgments, verdict: mean >= 0.5 ? 'off' : mean <= 0.25 ? 'on' : 'unsure' };
+  };
+};
+
 export const variants: Record<string, Variant> = {
   baseline: {
     description: 'The judge as shipped: four questions over the last 90 seconds.',
@@ -151,5 +166,25 @@ export const variants: Record<string, Variant> = {
     description: 'The last 45 seconds, with no context in the brief.',
     config: { windowMs: 45 * SECOND },
     judge: withoutContext,
+  },
+  window45smoothed: {
+    description: 'The last 45 seconds, with a machine that drifts after one off check and needs two on-topic checks to recover.',
+    config: { windowMs: 45 * SECOND, driftAfterOffChecks: 1, recoverChecks: 2 },
+    judge: shipped,
+  },
+  window45smoothedNoContext: {
+    description: 'The smoothed machine over the last 45 seconds, with no context in the brief.',
+    config: { windowMs: 45 * SECOND, driftAfterOffChecks: 1, recoverChecks: 2 },
+    judge: withoutContext,
+  },
+  window45vote: {
+    description: 'The last 45 seconds with no brief context, voting over the last 4 checks: off counts 1, unsure half, and the room is off when the average reaches a half.',
+    config: { windowMs: 45 * SECOND },
+    judge: voting(withoutContext),
+  },
+  window45voteSmoothed: {
+    description: 'The vote, on the smoothed machine.',
+    config: { windowMs: 45 * SECOND, driftAfterOffChecks: 1, recoverChecks: 2 },
+    judge: voting(withoutContext),
   },
 };
