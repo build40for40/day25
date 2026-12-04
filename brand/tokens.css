@@ -22,7 +22,8 @@
 
   /* Accent: rationed */
   --glow: #FF5A4A;
-  --bubblegum: #F23DA6;
+  --bubblegum: #D4147F;
+  --deep-cobalt: #1F4FB5;
   --gold: #E0B04F;
   --mint: #19D3B3;
 
@@ -87,7 +88,7 @@
 }
 
 body[data-finish="lagoon"] { --bg: var(--lagoon); --accent: var(--glow); }
-body[data-finish="bubblegum"] { --bg: var(--sunshine); --accent: var(--cream); }
+body[data-finish="bubblegum"] { --bg: var(--sunshine); --accent: var(--cream); --wordmark: var(--deep-cobalt); }
 body[data-finish="real"] { --bg: var(--candy); --accent: #FF3B3B; }
 
 /* Table states */

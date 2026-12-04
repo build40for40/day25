@@ -50,11 +50,12 @@
       ],
       "anchor": [
         { "name": "Night", "hex": "#16142E", "use": "Text, icons, buttons, the scoreboard band. Replaces black" },
-        { "name": "Cream", "hex": "#FFF4DF", "use": "Small text on Night or Cobalt, the giant PINEAPPLE wordmark behind the object, and the ring on Bubblegum. Replaces white" }
+        { "name": "Cream", "hex": "#FFF4DF", "use": "Small text on Night, Cobalt or Bubblegum, the giant PINEAPPLE wordmark on Lagoon and Candy, and the ring on Bubblegum. Replaces white" }
       ],
       "accent": [
         { "name": "Glow", "hex": "#FF5A4A", "use": "The lit light ring and the halo on the Lagoon finish. One per screen" },
-        { "name": "Bubblegum", "hex": "#F23DA6", "use": "The pink pineapple body, the lit table panel on Cobalt, big numerals" },
+        { "name": "Bubblegum", "hex": "#D4147F", "use": "The deep hot pink: the pink pineapple body, the lit table panel on Cobalt, big numerals. Cream text passes on it" },
+        { "name": "Deep cobalt", "hex": "#1F4FB5", "use": "The giant PINEAPPLE wordmark on Sunshine, where Cream would fail" },
         { "name": "Gold", "hex": "#E0B04F", "use": "The crown on the Lagoon finish" },
         { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" }
       ]
@@ -76,12 +77,13 @@
         { "text": "Night", "on": "Lagoon", "ratio": "7.38:1", "passes": "AAA" },
         { "text": "Night", "on": "Sunshine", "ratio": "12.34:1", "passes": "AAA" },
         { "text": "Night", "on": "Candy", "ratio": "9.25:1", "passes": "AAA" },
-        { "text": "Night", "on": "Bubblegum", "ratio": "5.11:1", "passes": "AA" },
+        { "text": "Night", "on": "Bubblegum", "ratio": "3.58:1", "passes": "AA large text only (24px, or 19px bold). Use Cream for small text on Bubblegum" },
+        { "text": "Deep cobalt", "on": "Sunshine", "ratio": "5.09:1", "passes": "AA" },
         { "text": "Night", "on": "Glow", "ratio": "5.81:1", "passes": "AA" },
         { "text": "Night", "on": "Mint", "ratio": "9.38:1", "passes": "AAA" },
         { "text": "Cream", "on": "Night", "ratio": "16.41:1", "passes": "AAA" },
         { "text": "Cream", "on": "Cobalt", "ratio": "4.61:1", "passes": "AA" },
-        { "text": "Cream", "on": "Bubblegum", "ratio": "3.21:1", "passes": "AA large text only (24px, or 19px bold)" },
+        { "text": "Cream", "on": "Bubblegum", "ratio": "4.58:1", "passes": "AA" },
         { "text": "Sunshine", "on": "Cobalt", "ratio": "3.46:1", "passes": "AA large text only (24px, or 19px bold)" },
         { "text": "Cream", "on": "Lagoon", "ratio": "2.22:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
         { "text": "Cream", "on": "Candy", "ratio": "1.77:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
@@ -94,7 +96,7 @@
     "note": "The pineapple comes in three finishes. Each one sets the backdrop for the whole screen. The object's own colours are for the render and the 3D, not for UI text. Hexes are a guide: the final render may shift them.",
     "items": [
       { "name": "Lagoon", "backdrop": "#19B7C9", "body": "#2C6BD6", "crown": "#E0B04F", "base": "#14202B", "ring": "#FF5A4A", "default": true },
-      { "name": "Bubblegum", "backdrop": "#FFD21A", "body": "#F23DA6", "crown": "#FF63B9", "base": "#141414", "ring": "#FFF4DF" },
+      { "name": "Bubblegum", "backdrop": "#FFD21A", "body": "#D4147F", "crown": "#FF63B9", "base": "#141414", "ring": "#FFF4DF" },
       { "name": "The real thing", "backdrop": "#FF9DC2", "body": "#E3A32A", "crown": "#7E9B5B", "base": "#C8222F", "ring": "#FF3B3B" }
     ]
   },
