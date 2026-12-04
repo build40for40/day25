@@ -2,14 +2,25 @@
   "name": "landing",
   "version": "0.0.0",
   "private": true,
-  "description": "The day25 landing page.",
+  "description": "Pineapple: the page at /day25/ and the Worker behind /day25/api/*.",
   "type": "module",
   "scripts": {
     "dev": "pnpm wrangler dev",
+    "build": "vite build",
     "deploy": "pnpm wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json",
     "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
   },
+  "dependencies": {
+    "@day25/drift": "workspace:*",
+    "@day25/judges": "workspace:*"
+  },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.158.0"
   }
 }

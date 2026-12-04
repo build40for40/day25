@@ -1,0 +1,18 @@
+{
+  "name": "@day25/drift",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The meeting state machine, drift truth table and tuning config. Pure TypeScript, no browser or network code.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

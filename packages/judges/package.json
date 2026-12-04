@@ -1,0 +1,23 @@
+{
+  "name": "@day25/judges",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The AI calls: Claude writes the brief, TypeSafe judges drift. Runs in a Worker and in Node.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@day25/drift": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
