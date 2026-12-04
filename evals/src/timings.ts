@@ -20,6 +20,7 @@ import { toUtterances } from './utterances';
 
 const transcriptsDir = new URL('../transcripts/', import.meta.url);
 const outDir = new URL('../out/', import.meta.url);
+const labelsDir = new URL('../labels/', import.meta.url);
 const SECOND = 1000;
 const offset = replayConfig.confirmMs;
 
@@ -122,7 +123,7 @@ for (const name of names) {
   const lines = utterances.map((u, i) => `#${i} ${clock(offset + u.startMs)} ${u.text}`);
   await writeFile(new URL(`${name}/utterances.txt`, outDir), lines.join('\n') + '\n');
 
-  const labels = await readFile(new URL(`${name}/drift.json`, outDir), 'utf8').catch(() => null);
+  const labels = await readFile(new URL(`${name}.json`, labelsDir), 'utf8').catch(() => null);
   if (!labels) continue;
   const { spans } = JSON.parse(labels) as { spans: DriftSpan[] };
   const brief = JSON.parse(await readFile(new URL(`${name}/brief.json`, outDir), 'utf8')) as Brief;
@@ -138,7 +139,7 @@ for (const name of names) {
 }
 
 if (labelled.length === 0) {
-  console.log('Wrote utterances.txt for each transcript. Label drift in evals/out/<name>/drift.json, then run this again.');
+  console.log('Wrote utterances.txt for each transcript. Label drift in evals/labels/<name>.json, then run this again.');
   process.exit(0);
 }
 
@@ -161,7 +162,7 @@ const report = [
   '',
   `Labelled drift from ${labelled.length} transcripts, replayed through the drift machine with a judge that knows the labels: every check is off while the newest utterance sits in a labelled stretch and on otherwise. That isolates the timings from the real judge. Checks still follow the machine's cadence (every ${replayConfig.checkEveryMs / SECOND}s or ${replayConfig.checkMinNewWords} new words, answered ${2}s later).`,
   '',
-  `Current timings: a warning after ${replayConfig.freeDriftMs / SECOND}s of drift, the pineapple ${replayConfig.warningMs / SECOND}s later, again every ${replayConfig.repeatMs / SECOND}s, and back on track after ${replayConfig.recoverChecksFromDrifting} on-topic check from drifting or ${replayConfig.recoverChecksFromWarning} from a warning or pineapple.`,
+  `Current timings: a warning after ${replayConfig.freeDriftMs / SECOND}s of drift, the pineapple ${replayConfig.warningMs / SECOND}s later, again every ${replayConfig.repeatMs / SECOND}s. Drift starts after ${replayConfig.driftAfterOffChecks} off-topic checks in a row, and the room is back on track after ${replayConfig.recoverChecks} on-topic check.`,
   '',
   '## Per transcript, current timings',
   '',

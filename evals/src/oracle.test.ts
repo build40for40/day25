@@ -54,8 +54,8 @@ describe('labelled replay', () => {
     expect(recovery).toBeLessThan(60_000);
   });
 
-  it('marks a stretch that lands while the last flag is still up as merged', async () => {
-    const { results } = await replayLabels(talk(120), [span(10, 40), span(42, 50)]);
+  it('marks a stretch that follows straight on while the flag is still up as merged', async () => {
+    const { results } = await replayLabels(talk(120), [span(10, 40), span(41, 50)]);
     expect(results.map((r) => r.mergedWithPrevious)).toEqual([false, true]);
   });
 });

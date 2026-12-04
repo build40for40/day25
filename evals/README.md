@@ -51,7 +51,7 @@ The judge and the timings fail in different ways, so they are tuned apart. Label
 pnpm --filter @day25/evals timings
 ```
 
-The first run writes `evals/out/<name>/utterances.txt`, the transcript as numbered utterances on the replay clock. Label each drift stretch in `evals/out/<name>/drift.json`:
+The first run writes `evals/out/<name>/utterances.txt`, the transcript as numbered utterances on the replay clock. Label each drift stretch in the gitignored `evals/labels/<name>.json`. Labels describe real meetings, so like the transcripts they never go in a commit:
 
 ```json
 { "spans": [{ "from": 12, "to": 30, "kind": "smallTalk", "tiesBack": false, "note": "weekend plans" }] }
