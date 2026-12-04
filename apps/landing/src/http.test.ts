@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HttpError, readJson } from './http';
 
 const post = (body: BodyInit, headers: HeadersInit = {}) =>
-  new Request('https://example.com/day25/api/check', { method: 'POST', body, headers });
+  new Request('https://example.com/pineapple/api/check', { method: 'POST', body, headers });
 
 const statusOf = (promise: Promise<unknown>) =>
   promise.then(

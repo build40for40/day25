@@ -7,14 +7,17 @@ import { session } from './routes/session';
 type Route = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
 const routes: Record<string, Route> = {
-  '/day25/api/session': session,
-  '/day25/api/brief': brief,
-  '/day25/api/check': check,
+  '/pineapple/api/session': session,
+  '/pineapple/api/brief': brief,
+  '/pineapple/api/check': check,
 };
 
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    const moved = pathname.match(/^\/day25(\/.*)?$/);
+    if (moved) return Response.redirect(`${url.origin}/pineapple${moved[1] ?? '/'}${url.search}`, 301);
     const route = routes[pathname];
     if (!route) return error(404, 'No such route.');
     if (request.method !== 'POST') return error(405, 'Use POST.', { allow: 'POST' });

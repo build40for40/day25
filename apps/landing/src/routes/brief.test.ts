@@ -10,7 +10,7 @@ vi.mock('@day25/judges', async (importOriginal) => ({
 import { brief } from './brief';
 
 const post = (body: unknown, env: Partial<Env> = { ANTHROPIC_API_KEY: 'k' }) =>
-  brief(new Request('https://example.com/day25/api/brief', { method: 'POST', body: JSON.stringify(body) }), env as Env);
+  brief(new Request('https://example.com/pineapple/api/brief', { method: 'POST', body: JSON.stringify(body) }), env as Env);
 
 beforeEach(() => {
   writeBrief.mockReset();

@@ -4,7 +4,7 @@ import { session } from './session';
 
 const env = (over: Partial<Env> = {}, success = true) =>
   ({ ASSEMBLYAI_API_KEY: 'key', SESSION_LIMITER: { limit: async () => ({ success }) }, ...over }) as Env;
-const post = () => new Request('https://x/day25/api/session', { method: 'POST', body: '{}' });
+const post = () => new Request('https://x/pineapple/api/session', { method: 'POST', body: '{}' });
 
 afterEach(() => vi.unstubAllGlobals());
 

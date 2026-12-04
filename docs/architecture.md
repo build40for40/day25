@@ -12,14 +12,14 @@ Because the page asks and the Worker answers, lighting the pineapple is just the
 
 ```mermaid
 flowchart LR
-  subgraph phone["Browser tab at /day25/"]
+  subgraph phone["Browser tab at /pineapple/"]
     mic["Mic + AudioWorklet"] --> stt_ws["STT WebSocket"]
     stt_ws --> buffer["Transcript buffer, memory only"]
     buffer --> machine["Meeting state machine"]
     machine --> ui["Big button + pineapple"]
   end
 
-  subgraph worker["day25 Worker, /day25/api/*"]
+  subgraph worker["day25 Worker, /pineapple/api/*"]
     session["POST /session"]
     brief["POST /brief"]
     check["POST /check"]
@@ -201,13 +201,13 @@ When the meeting ends, the screen shows that meeting's stats: how many pineapple
 
 ## The Worker's API
 
-The landing Worker grows a script alongside its static assets, with `assets.run_worker_first` set to `/day25/api/*` so it stays same-origin and the existing routes already cover it.
+The landing Worker grows a script alongside its static assets, with `assets.run_worker_first` set to `/pineapple/api/*` so it stays same-origin and the existing routes already cover it.
 
 | Route | Does |
 | --- | --- |
-| `POST /day25/api/session` | Returns a single-use AssemblyAI temporary token with `max_session_duration_seconds` set to 1800, and the WebSocket URL. |
-| `POST /day25/api/brief` | `{ transcript }` → brief JSON from Claude. |
-| `POST /day25/api/check` | `{ brief, recent }` → the four judgments. The page turns them into on, off or unsure with the truth table in `packages/drift`. |
+| `POST /pineapple/api/session` | Returns a single-use AssemblyAI temporary token with `max_session_duration_seconds` set to 1800, and the WebSocket URL. |
+| `POST /pineapple/api/brief` | `{ transcript }` → brief JSON from Claude. |
+| `POST /pineapple/api/check` | `{ brief, recent }` → the four judgments. The page turns them into on, off or unsure with the truth table in `packages/drift`. |
 
 The routes are open, with no tickets or login. If someone scripts `/brief` for free Claude, we've decided we don't mind. A rate limiting binding caps `/session` per IP so nobody can drain the AssemblyAI credit, and every route caps its request body size.
 
@@ -268,7 +268,7 @@ Researched on 4 December 2026 from the vendors' live docs and pricing pages. Acc
 
 | Path | What |
 | --- | --- |
-| `apps/landing` | The page at `/day25/`, which is the product, plus the Worker routes above. |
+| `apps/landing` | The page at `/pineapple/`, which is the product, plus the Worker routes above. |
 | `packages/drift` | The state machine, truth table and config. Pure TypeScript, unit tested. |
 | `evals/` | The eval runner below. Transcripts and labels sit in a gitignored `evals/transcripts/`. |
 

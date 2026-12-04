@@ -3,7 +3,7 @@
 Pineapple is Day 25 of 40 for 40, built live on Twitch on Friday 4 December 2026. It's a guest day with a Brand Director, and the problem is "Meetings that drift off topic", from our Brand Director guest. Work is tracked on the Superthread `day25` board.
 
 - **Form factor:** a web app for iPhone and iPad, with an AI check behind it. The kickoff picks were database, agent and phone app, and the brief settled on the web app with no database for the MVP.
-- **Live at:** https://build40for40.com/day25/. The product is called Pineapple, but the URL, Worker name and API paths stay `/day25/` for now.
+- **Live at:** https://build40for40.com/pineapple/. Old `/day25/` links redirect there. The repo and the Worker are still called `day25`.
 - **Licence:** MIT (`LICENSE`).
 
 Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
@@ -15,8 +15,8 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the app, served by a Cloudflare Worker named `day25`.
-  - `src/client/`: the page. Vite builds it into `dist/day25/` with `/day25/` as its base, and wrangler runs that build itself before every dev, deploy, dry run and preview upload. Static files that skip the bundler go in `public/` and are served under `/day25/`. `dev-audio.html` is a mic check page at `/day25/dev-audio`. `/day25/?debug` swaps the mic for a fake transcript with buttons, a fast clock, fake or real judges and the live state and judgments (`?debug=mic` keeps the real mic).
-  - `src/worker.ts`: the Worker, which only runs for `/day25/api/*` (`assets.run_worker_first`). It routes to `src/routes/`, and every route reads its body with `readJson` from `src/http.ts`, which answers 413 past the route's cap.
+  - `src/client/`: the page. Vite builds it into `dist/pineapple/` with `/pineapple/` as its base, and wrangler runs that build itself before every dev, deploy, dry run and preview upload. Static files that skip the bundler go in `public/` and are served under `/pineapple/`. `dev-audio.html` is a mic check page at `/pineapple/dev-audio`. `/pineapple/?debug` swaps the mic for a fake transcript with buttons, a fast clock, fake or real judges and the live state and judgments (`?debug=mic` keeps the real mic).
+  - `src/worker.ts`: the Worker, which only runs for `/pineapple/api/*` (`assets.run_worker_first`). It routes to `src/routes/`, and every route reads its body with `readJson` from `src/http.ts`, which answers 413 past the route's cap.
   - `src/api-types.ts`: the request and response bodies of `/session`, `/brief` and `/check`, shared by the Worker and the page (`src/client/api.ts`).
 - `packages/drift`: the shared types (`Brief`, `Utterance`, `Judgments`, `Verdict`), the meeting state machine and its config. Pure TypeScript, no browser or network code.
 - `packages/judges`: the AI calls, `writeBrief` (Claude) and `judgeDrift` (TypeSafe). Runs in the Worker and in Node.
@@ -28,7 +28,7 @@ Packages export their TypeScript source directly, with no build step.
 
 ## Commands
 
-- `pnpm dev`: the page and `/day25/api/*` together at http://localhost:8787/day25/, rebuilding the page when `src/client/` changes. Keys come from `apps/landing/.dev.vars` (see `.dev.vars.example`), and a route answers 503 when its key is missing.
+- `pnpm dev`: the page and `/pineapple/api/*` together at http://localhost:8787/pineapple/, rebuilding the page when `src/client/` changes. Keys come from `apps/landing/.dev.vars` (see `.dev.vars.example`), and a route answers 503 when its key is missing.
 - `pnpm test` and `pnpm typecheck`: across the whole workspace.
 - `pnpm eval`: run the evals with the keys in the root `.env`, against the real Anthropic API.
 - `pnpm run deploy`: deploy as the `40for40` wrangler profile. CI does this on every push to `main`.

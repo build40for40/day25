@@ -10,7 +10,7 @@ const body = {
 };
 
 const post = (payload: unknown) =>
-  new Request('https://example.com/day25/api/check', {
+  new Request('https://example.com/pineapple/api/check', {
     method: 'POST',
     body: typeof payload === 'string' ? payload : JSON.stringify(payload),
   });
@@ -29,7 +29,7 @@ function answer(response: Response) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('POST /day25/api/check', () => {
+describe('POST /pineapple/api/check', () => {
   it('returns only the judgments', async () => {
     answer(
       Response.json({
