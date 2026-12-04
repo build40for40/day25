@@ -77,3 +77,13 @@ pnpm --filter @day25/evals compare baseline window45 atomic
 Each name is a variant from `src/variants.ts`: different questions, state or windows for TypeSafe, or a different config for the machine. A variant replays the tuning transcripts with the real judge and is scored against what a judge that knows the labels would do with the same timings: the warnings and pineapples it caught, the ones it raised outside any labelled drift, and the pineapples it lit on stories that tied back. `--split=held-out` scores the held out transcripts instead, once a variant has been picked. Results go to `evals/out/compare-<split>.md`, with every variant run so far side by side.
 
 TypeSafe answers are cached in `evals/out/cache/` by their exact request, so a variant that only changes code or thresholds costs nothing, and a crashed run picks up where it left off.
+
+## Grading windows
+
+The drift labels were a first pass, and the judges disagree with them on a lot of windows. To settle who's right, grade those windows yourself:
+
+```sh
+pnpm --filter @day25/evals grade
+```
+
+It serves a page at http://localhost:4545/ on your machine only, since the windows are real meetings. It samples 150 windows well inside labelled drift and 150 clearly on topic from the tuning transcripts (it needs a `window45` compare run), has TypeSafe and Claude judge each one, then shows you every window where any of them disagree with the labels, plus 30 where they all agree as a control. You see the brief and the 45 seconds, nothing else. Grades save to the gitignored `evals/labels/window-grades.json` as you go, and the results view shows how often the labels and each judge agreed with you.

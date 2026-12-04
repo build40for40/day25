@@ -9,9 +9,11 @@
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json",
     "timings": "tsx src/timings.ts",
-    "compare": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/compare.ts"
+    "compare": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/compare.ts",
+    "grade": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/grade.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@day25/drift": "workspace:*",
     "@day25/judges": "workspace:*"
   },
