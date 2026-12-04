@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultConfig, type DriftConfig } from './config';
-import { initialState, step, view, type Button, type Effect, type MachineEvent, type MachineState } from './machine';
-import type { Brief, BriefResult, Judgments } from './types';
+import { initialState, step, view, type Button, type Effect, type MachineEvent, type MachineState, type Stage } from './machine';
+import type { Brief, BriefResult, Judgments, Utterance } from './types';
 
 const S = 1000;
 const MIN = 60 * S;
@@ -29,6 +29,7 @@ const say = (text: string, nowMs: number): MachineEvent => ({
 const tick = (nowMs: number): MachineEvent => ({ type: 'tick', nowMs });
 const click = (button: Button, nowMs: number): MachineEvent => ({ type: 'click', button, nowMs });
 const paste = (nowMs: number): MachineEvent => ({ type: 'click', button: 'pasteBrief', brief, nowMs });
+const update = (next: Brief, nowMs: number): MachineEvent => ({ type: 'click', button: 'updateBrief', brief: next, nowMs });
 const checked = (judgments: Judgments, nowMs: number): MachineEvent => ({ type: 'checkResult', judgments, nowMs });
 const briefed = (result: Partial<BriefResult>, nowMs: number): MachineEvent => ({
   type: 'briefResult',
@@ -66,7 +67,7 @@ function lockedMeeting(config?: DriftConfig): Meeting {
 
 function drifting(at: number, config?: DriftConfig): Meeting {
   const m = lockedMeeting(config);
-  m.send(say(words(25), at), checked(OFF, at));
+  m.send(say(words(25), at), checked(OFF, at), say(words(25), at), checked(OFF, at));
   return m;
 }
 
@@ -169,6 +170,45 @@ describe('briefing', () => {
     m.send(tick(5 * MIN));
     expect(m.state.nudge).toBe(true);
   });
+
+  it('starts the meeting with no click once the brief is stated', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), say(words(15), 1 * S), briefed({}, 3 * S), tick(13 * S));
+    expect(m.stage).toBe('onTrack');
+  });
+
+  it('starts anyway after 2 minutes of briefing speech when Claude has a purpose and outcome', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), say(words(15), 10 * S), briefed({ purposeStated: false, outcomeStated: false }, 12 * S));
+    m.send(tick(130 * S - 1));
+    expect(m.stage).toBe('briefing');
+    m.send(tick(130 * S));
+    expect(m.stage).toBe('confirming');
+    expect(m.state.brief).toEqual(brief);
+  });
+
+  it('takes a late brief result straight to Confirming once the fallback is due', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), say(words(15), 10 * S), say(words(15), 125 * S));
+    m.send(briefed({ purposeStated: false, outcomeStated: false }, 131 * S));
+    expect(m.stage).toBe('confirming');
+  });
+
+  it('keeps briefing past 2 minutes without a purpose and outcome', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), say(words(15), 10 * S));
+    m.send(briefed({ outcome: '', purposeStated: false, outcomeStated: false }, 12 * S), tick(4 * MIN));
+    expect(m.stage).toBe('briefing');
+  });
+
+  it('gives the room another 2 minutes after Edit', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), say(words(15), 10 * S), briefed({ purposeStated: false, outcomeStated: false }, 12 * S));
+    m.send(tick(130 * S), click('edit', 131 * S), say('one more thing', 140 * S), tick(259 * S));
+    expect(m.stage).toBe('briefing');
+    m.send(tick(260 * S));
+    expect(m.stage).toBe('confirming');
+  });
 });
 
 describe('confirming', () => {
@@ -245,17 +285,36 @@ describe('check cadence', () => {
   });
 });
 
-describe('grace period', () => {
-  it('moves to Drifting on an off-topic check', () => {
-    expect(drifting(10 * S).stage).toBe('drifting');
+describe('calling drift', () => {
+  it('needs two off-topic checks in a row to start Drifting', () => {
+    const m = lockedMeeting();
+    m.send(say(words(25), 10 * S), checked(OFF, 10 * S));
+    expect(m.stage).toBe('onTrack');
+    m.send(say(words(25), 20 * S), checked(OFF, 20 * S));
+    expect(m.stage).toBe('drifting');
   });
 
-  it('clears Drifting with one on-topic check', () => {
-    const m = drifting(10 * S);
-    m.send(checked(ON, 20 * S));
+  it('starts counting again after an on-topic check', () => {
+    const m = lockedMeeting();
+    m.send(checked(OFF, 10 * S), checked(ON, 20 * S), checked(OFF, 30 * S));
     expect(m.stage).toBe('onTrack');
   });
 
+  it('lets an unsure check sit between two off-topic checks', () => {
+    const m = lockedMeeting();
+    m.send(checked(OFF, 10 * S), checked(UNSURE, 20 * S), checked(OFF, 30 * S));
+    expect(m.stage).toBe('drifting');
+  });
+
+  it('takes the verdict from the event when given', () => {
+    const m = lockedMeeting();
+    const off: MachineEvent = { type: 'checkResult', judgments: ON, verdict: 'off', nowMs: 6 * S };
+    m.send(off, off);
+    expect(m.stage).toBe('drifting');
+  });
+});
+
+describe('grace period', () => {
   it('warns after 45 s of drift with a 90 s countdown', () => {
     const m = drifting(10 * S);
     m.send(tick(54 * S));
@@ -276,7 +335,7 @@ describe('grace period', () => {
 
   it('shows the pineapple again every 60 s without counting it again', () => {
     const m = drifting(10 * S);
-    m.send(tick(145 * S));
+    m.send(tick(55 * S), tick(145 * S));
     const fx = m.send(tick(265 * S));
     expect(fx).toEqual([
       { type: 'showPineapple', atMs: 205 * S, repeat: true, calledByRoom: false },
@@ -285,27 +344,13 @@ describe('grace period', () => {
     expect(m.state.stats.pineapples).toBe(1);
   });
 
-  it('runs every stage it passed on one late tick', () => {
+  it('starts the full warning on a late tick instead of skipping to the pineapple', () => {
     const m = drifting(10 * S);
-    m.send(tick(150 * S));
-    expect(m.stage).toBe('pineapple');
-    expect(m.state.stageSinceMs).toBe(145 * S);
-  });
-
-  it('needs two on-topic checks in a row to clear Warning', () => {
-    const m = drifting(10 * S);
-    m.send(tick(60 * S), checked(ON, 61 * S), checked(OFF, 62 * S), checked(ON, 63 * S));
+    m.send(tick(300 * S));
     expect(m.stage).toBe('warning');
-    m.send(checked(ON, 64 * S));
-    expect(m.stage).toBe('onTrack');
-  });
-
-  it('needs two on-topic checks in a row to clear the pineapple', () => {
-    const m = drifting(10 * S);
-    m.send(tick(150 * S), checked(ON, 151 * S));
+    expect(view(m.state, 300 * S).countdownMs).toBe(90 * S);
+    m.send(tick(390 * S));
     expect(m.stage).toBe('pineapple');
-    m.send(checked(ON, 152 * S));
-    expect(m.stage).toBe('onTrack');
   });
 
   it('holds the stage and pauses the timer on an unsure check', () => {
@@ -318,24 +363,172 @@ describe('grace period', () => {
     expect(m.stage).toBe('warning');
   });
 
-  it('lets an unsure check sit between two on-topic checks', () => {
-    const m = drifting(10 * S);
-    m.send(tick(60 * S), checked(ON, 61 * S), checked(UNSURE, 62 * S), checked(ON, 63 * S));
-    expect(m.stage).toBe('onTrack');
-  });
-
   it('starts the timers from scratch next time', () => {
     const m = drifting(10 * S);
-    m.send(tick(40 * S), checked(ON, 41 * S), checked(OFF, 50 * S), tick(94 * S));
+    m.send(tick(40 * S), checked(ON, 41 * S), checked(OFF, 45 * S), checked(OFF, 50 * S), tick(94 * S));
     expect(m.stage).toBe('drifting');
     m.send(tick(95 * S));
     expect(m.stage).toBe('warning');
   });
+});
 
-  it('takes the verdict from the event when given', () => {
+describe('recovery', () => {
+  it.each([
+    ['Drifting', [] as number[]],
+    ['Warning', [55 * S]],
+    ['Pineapple', [55 * S, 145 * S]],
+  ])('clears %s with one on-topic check', (_name, ticks) => {
+    const m = drifting(10 * S);
+    m.send(...ticks.map(tick), checked(ON, 150 * S));
+    expect(m.stage).toBe('onTrack');
+  });
+
+  it('counts an unsure check that leans on topic', () => {
+    const m = drifting(10 * S);
+    m.send(tick(55 * S), checked({ towardsOutcome: 0.6, onAgenda: 0.2, smallTalk: 0.5, steeringBack: 0.5 }, 60 * S));
+    expect(m.stage).toBe('onTrack');
+  });
+
+  it('holds on an unsure check that leans on topic but is mostly small talk', () => {
+    const m = drifting(10 * S);
+    m.send(tick(55 * S), checked({ towardsOutcome: 0.6, onAgenda: 0.6, smallTalk: 0.8, steeringBack: 0.8 }, 60 * S));
+    expect(m.stage).toBe('warning');
+  });
+
+  it('can still ask for more than one on-topic check', () => {
+    const m = drifting(10 * S, { ...defaultConfig, recoverChecks: 2 });
+    m.send(tick(60 * S), checked(ON, 61 * S), checked(UNSURE, 62 * S), checked(OFF, 63 * S), checked(ON, 64 * S));
+    expect(m.stage).toBe('warning');
+    m.send(checked(ON, 65 * S));
+    expect(m.stage).toBe('onTrack');
+  });
+
+  it('judges only the last 30 s once the room is drifting', () => {
+    const m = drifting(10 * S);
+    m.send(say('lunch talk', 25 * S), say(words(25), 61 * S));
+    const request = m.effects.at(-1);
+    expect(request?.type === 'requestCheck' && request.recent.map((u) => u.text)).toEqual([words(25)]);
+  });
+
+  it('looks back no further than the moment the room got back on track', () => {
+    const m = drifting(10 * S);
+    m.send(say('lunch talk', 20 * S), checked(ON, 21 * S), say(words(25), 40 * S));
+    const request = m.effects.at(-1);
+    expect(request?.type === 'requestCheck' && request.recent.map((u) => u.text)).toEqual([words(25)]);
+  });
+});
+
+describe('updateBrief', () => {
+  const next: Brief = { purpose: 'Pick the tagline', outcome: 'One tagline', context: '', agenda: [] };
+
+  it('swaps the brief and clears the pineapple without leaving the meeting', () => {
+    const m = drifting(10 * S);
+    m.send(tick(55 * S), tick(145 * S), update(next, 150 * S));
+    expect(m.stage).toBe('onTrack');
+    expect(m.state.brief).toEqual(next);
+    expect(m.state.stats).toMatchObject({ pineapples: 1, territoryMs: 95 * S });
+    m.send(tick(400 * S));
+    expect(m.stage).toBe('onTrack');
+    const fx = m.send(say(words(25), 410 * S));
+    expect(fx[0]).toMatchObject({ type: 'requestCheck', brief: next });
+  });
+
+  it('resets the off-topic count and ignores the check asked with the old brief', () => {
     const m = lockedMeeting();
-    m.send(say(words(25), 5 * S), { type: 'checkResult', judgments: ON, verdict: 'off', nowMs: 6 * S });
+    m.send(say(words(25), 10 * S), checked(OFF, 11 * S), say(words(25), 12 * S), update(next, 13 * S));
+    m.send(checked(OFF, 14 * S), checked(OFF, 15 * S));
+    expect(m.stage).toBe('onTrack');
+    m.send(checked(OFF, 16 * S));
     expect(m.stage).toBe('drifting');
+  });
+
+  it('does nothing before the goal is locked', () => {
+    const m = new Meeting();
+    m.send(click('start', 0), update(next, 1 * S));
+    expect(m.state).toMatchObject({ stage: 'briefing', brief: null });
+  });
+});
+
+describe("Ben's first test", () => {
+  const ON_LINE = 'on we still like Fizz Theory best for the can';
+  const OFF_LINE = 'off did anyone watch the match last night mate';
+
+  /** Judges a window by how much of it is off topic. */
+  function fairJudge(recent: Utterance[]): Judgments {
+    const off = recent.filter((u) => u.text.startsWith('off')).length / recent.length;
+    if (off >= 0.6) return OFF;
+    if (off <= 0.2) return ON;
+    return UNSURE;
+  }
+
+  /** Calls any window with an off-topic line in it off topic. */
+  function harshJudge(recent: Utterance[]): Judgments {
+    return recent.some((u) => u.text.startsWith('off')) ? OFF : ON;
+  }
+
+  /** Brief locked at 2 s, a line every 5 s, on topic to 30 s, off to `offUntil`, then on. Checks land 2 s later. */
+  function room(
+    judge: (recent: Utterance[]) => Judgments,
+    offUntil = 90 * S,
+    extra: (t: number) => string | null = () => null,
+  ) {
+    const m = lockedMeeting();
+    const stages: { atMs: number; stage: Stage }[] = [];
+    const inbox: { pending: { at: number; recent: Utterance[] } | null } = { pending: null };
+    const send = (event: MachineEvent) => {
+      const before = m.stage;
+      for (const effect of m.send(event)) {
+        if (effect.type === 'requestCheck') inbox.pending = { at: event.nowMs + 2 * S, recent: effect.recent };
+      }
+      if (m.stage !== before) stages.push({ atMs: m.state.stageSinceMs, stage: m.stage });
+    };
+    for (let t = 2 * S + 250; t <= 300 * S; t += 250) {
+      const due = inbox.pending;
+      if (due && due.at <= t) {
+        inbox.pending = null;
+        send(checked(judge(due.recent), t));
+      }
+      if (t % (5 * S) === 0) {
+        const topical = t <= 30 * S || t > offUntil;
+        send(say(extra(t) ?? (topical ? ON_LINE : OFF_LINE), t));
+      }
+      send(tick(t));
+    }
+    return { m, stages };
+  }
+
+  it('does not light when someone mentions the app by name', () => {
+    const { m, stages } = room(fairJudge, 90 * S, (t) =>
+      t === 60 * S ? "off let's see if Pineapple notices the football chat" : null,
+    );
+    expect(stages.map((s) => s.stage)).not.toContain('pineapple');
+    expect(m.state.stats).toMatchObject({ pineapples: 0, calledByRoom: 0 });
+  });
+
+  it('still lights at once when someone calls it', () => {
+    const { stages } = room(fairJudge, 90 * S, (t) => (t === 60 * S ? 'Pineapple!' : null));
+    expect(stages[0]).toEqual({ atMs: 60 * S, stage: 'pineapple' });
+  });
+
+  it('is back on track within 50 s of the room returning, with no pineapple', () => {
+    const { m, stages } = room(harshJudge);
+    expect(stages.map((s) => s.stage)).toEqual(['drifting', 'warning', 'onTrack']);
+    expect(stages.at(-1)!.atMs).toBeLessThanOrEqual(140 * S);
+    expect(m.state.stats.pineapples).toBe(0);
+  });
+
+  it('forgives a room call as soon as the room is back on topic', () => {
+    const { stages } = room(fairJudge, 90 * S, (t) => (t === 85 * S ? 'Okay, pineapple.' : null));
+    expect(stages.map((s) => s.stage)).toEqual(['pineapple', 'onTrack']);
+    expect(stages.at(-1)!.atMs).toBeLessThanOrEqual(140 * S);
+  });
+
+  it('shows the full warning before a pineapple on sustained drift', () => {
+    const { stages } = room(harshJudge, Number.POSITIVE_INFINITY);
+    expect(stages.map((s) => s.stage)).toEqual(['drifting', 'warning', 'pineapple']);
+    const [drift, warning, pineapple] = stages;
+    expect(warning!.atMs - drift!.atMs).toBe(45 * S);
+    expect(pineapple!.atMs - warning!.atMs).toBe(90 * S);
   });
 });
 
@@ -367,7 +560,7 @@ describe('spoken pineapple', () => {
 
   it('does nothing when the pineapple is already lit', () => {
     const m = drifting(10 * S);
-    m.send(tick(150 * S));
+    m.send(tick(55 * S), tick(150 * S));
     const fx = m.send(say('pineapple', 151 * S));
     expect(types(fx)).not.toContain('markPineapple');
     expect(m.state.stats).toMatchObject({ pineapples: 1, calledByRoom: 0 });
@@ -421,14 +614,14 @@ describe('limits and stats', () => {
     const m = drifting(10 * S);
     m.send(tick(55 * S));
     expect(view(m.state, 100 * S).territoryMs).toBe(45 * S);
-    m.send(tick(150 * S), checked(ON, 160 * S), checked(ON, 165 * S), click('stop', 200 * S));
+    m.send(tick(150 * S), checked(ON, 165 * S), click('stop', 200 * S));
     expect(m.state.stats).toMatchObject({ pineapples: 1, calledByRoom: 0, territoryMs: 110 * S });
     expect(view(m.state, 999 * S).territoryMs).toBe(110 * S);
   });
 
   it('counts territory up to the stop when stopped mid pineapple', () => {
     const m = drifting(10 * S);
-    m.send(tick(150 * S), click('stop', 170 * S));
+    m.send(tick(55 * S), tick(150 * S), click('stop', 170 * S));
     expect(m.state.stats.territoryMs).toBe(115 * S);
   });
 });
