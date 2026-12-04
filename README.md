@@ -1,6 +1,6 @@
-# Day 25
+# Pineapple
 
-Day 25 of [40 for 40](https://build40for40.com), built live on Twitch from London.
+A meeting wrangler for agencies and their clients: brief it, and it lights up a pineapple when the room drifts off topic. It's Day 25 of [40 for 40](https://build40for40.com), built live on Twitch from London.
 
 ## Develop
 
