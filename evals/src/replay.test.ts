@@ -10,11 +10,11 @@ const talk = (count: number, text = 'one two three four five six seven eight nin
   Array.from({ length: count }, (_, i) => ({ text, startMs: i * 5000, endMs: (i + 1) * 5000 }));
 
 describe('replay', () => {
-  it('walks sustained drift through a warning to a pineapple at 2m15s', async () => {
+  it('walks sustained drift through a warning to a pineapple at 1m45s', async () => {
     const result = await replay(talk(60), brief, async () => OFF);
     expect(result.episodes.map((e) => e.kind)).toEqual(['warning', 'pineapple']);
     const [warning, pineapple] = result.episodes;
-    expect(pineapple!.atMs - warning!.atMs).toBe(90_000);
+    expect(pineapple!.atMs - warning!.atMs).toBe(60_000);
     expect(result.pineapples).toBe(1);
     expect(result.verdicts.off).toBe(result.checks);
   });

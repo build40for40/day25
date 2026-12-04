@@ -48,7 +48,7 @@ export const defaultConfig: DriftConfig = {
   confirmMs: 10 * SECOND,
   driftAfterOffChecks: 2,
   freeDriftMs: 45 * SECOND,
-  warningMs: 90 * SECOND,
+  warningMs: 60 * SECOND,
   repeatMs: 60 * SECOND,
   recoverChecks: 1,
   meetingCapMs: 30 * MINUTE,
