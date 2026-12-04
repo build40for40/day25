@@ -50,21 +50,20 @@
       ],
       "anchor": [
         { "name": "Night", "hex": "#16142E", "use": "Text, icons, buttons, the scoreboard band. Replaces black" },
-        { "name": "Cream", "hex": "#FFF4DF", "use": "Small text on Night or Cobalt. Replaces white for reading" }
+        { "name": "Cream", "hex": "#FFF4DF", "use": "Small text on Night or Cobalt, the giant PINEAPPLE wordmark behind the object, and the ring on Bubblegum. Replaces white" }
       ],
       "accent": [
         { "name": "Glow", "hex": "#FF5A4A", "use": "The lit light ring and the halo on the Lagoon finish. One per screen" },
         { "name": "Bubblegum", "hex": "#F23DA6", "use": "The pink pineapple body, the lit table panel on Cobalt, big numerals" },
         { "name": "Gold", "hex": "#E0B04F", "use": "The crown on the Lagoon finish" },
-        { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" },
-        { "name": "Flash", "hex": "#FFFFFF", "use": "The giant PINEAPPLE wordmark behind the object, and the ring on Bubblegum. Nothing you have to read" }
+        { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" }
       ]
     },
     "never": [
       "Pure black (#000000). Use Night",
-      "Pure white for anything you have to read. Flash is only for the big wordmark and the light ring. Use Cream for small text",
+      "Pure white (#FFFFFF) anywhere. Use Cream",
       "Red as a warning. The only reds are Glow, and the real pineapple's base, and they mean the pineapple, not an error",
-      "Flash text on Lagoon or Sunshine for anything that carries meaning, because it fails contrast",
+      "Cream text on Lagoon, Sunshine or Candy for anything that carries meaning, because it fails contrast. The giant wordmark is decoration only",
       "Gradients, glass or glow on text"
     ],
     "proportions": {
@@ -82,12 +81,11 @@
         { "text": "Night", "on": "Mint", "ratio": "9.38:1", "passes": "AAA" },
         { "text": "Cream", "on": "Night", "ratio": "16.41:1", "passes": "AAA" },
         { "text": "Cream", "on": "Cobalt", "ratio": "4.61:1", "passes": "AA" },
-        { "text": "Flash", "on": "Night", "ratio": "17.89:1", "passes": "AAA" },
-        { "text": "Flash", "on": "Cobalt", "ratio": "5.02:1", "passes": "AA" },
-        { "text": "Flash", "on": "Bubblegum", "ratio": "3.50:1", "passes": "AA large text only (24px, or 19px bold)" },
+        { "text": "Cream", "on": "Bubblegum", "ratio": "3.21:1", "passes": "AA large text only (24px, or 19px bold)" },
         { "text": "Sunshine", "on": "Cobalt", "ratio": "3.46:1", "passes": "AA large text only (24px, or 19px bold)" },
-        { "text": "Flash", "on": "Lagoon", "ratio": "2.43:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
-        { "text": "Flash", "on": "Sunshine", "ratio": "1.45:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" }
+        { "text": "Cream", "on": "Lagoon", "ratio": "2.22:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
+        { "text": "Cream", "on": "Candy", "ratio": "1.77:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
+        { "text": "Cream", "on": "Sunshine", "ratio": "1.33:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" }
       ]
     }
   },
@@ -96,7 +94,7 @@
     "note": "The pineapple comes in three finishes. Each one sets the backdrop for the whole screen. The object's own colours are for the render and the 3D, not for UI text. Hexes are a guide: the final render may shift them.",
     "items": [
       { "name": "Lagoon", "backdrop": "#19B7C9", "body": "#2C6BD6", "crown": "#E0B04F", "base": "#14202B", "ring": "#FF5A4A", "default": true },
-      { "name": "Bubblegum", "backdrop": "#FFD21A", "body": "#F23DA6", "crown": "#FF63B9", "base": "#141414", "ring": "#FFFFFF" },
+      { "name": "Bubblegum", "backdrop": "#FFD21A", "body": "#F23DA6", "crown": "#FF63B9", "base": "#141414", "ring": "#FFF4DF" },
       { "name": "The real thing", "backdrop": "#FF9DC2", "body": "#E3A32A", "crown": "#7E9B5B", "base": "#C8222F", "ring": "#FF3B3B" }
     ]
   },
@@ -217,7 +215,6 @@
       "The final 3D pineapple render and the exact finish colours. Ben's 3D concepts are the direction",
       "The logo and wordmark: for now it is Bagel Fat One in capitals",
       "Where the humanness comes from: real photography, hands in shot, or a character on the pineapple?",
-      "Flash (pure white) is an exception to the usual no pure white rule. Is the Brand Director happy with it, or should it become Cream?",
       "A dark mode for dim meeting rooms",
       "Sound: one soft pop when it lights? The iPhone silent switch mutes web sounds, and the mic will hear it",
       "Skins (sunglasses, beret, grey cinder block) are a stretch goal"

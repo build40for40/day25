@@ -20,19 +20,18 @@
   --night: #16142E;
   --cream: #FFF4DF;
 
-  /* Accent: rationed. Flash is only for the giant wordmark and the light ring */
+  /* Accent: rationed */
   --glow: #FF5A4A;
   --bubblegum: #F23DA6;
   --gold: #E0B04F;
   --mint: #19D3B3;
-  --flash: #FFFFFF;
 
   /* Semantic: these change with the finish */
   --bg: var(--lagoon);
   --ink: var(--night);
   --on-ink: var(--cream);
   --accent: var(--glow);
-  --wordmark: var(--flash);
+  --wordmark: var(--cream);
 
   /* Type */
   --font-display: "Bagel Fat One", "Arial Rounded MT Bold", Impact, sans-serif;
@@ -88,7 +87,7 @@
 }
 
 body[data-finish="lagoon"] { --bg: var(--lagoon); --accent: var(--glow); }
-body[data-finish="bubblegum"] { --bg: var(--sunshine); --accent: var(--flash); }
+body[data-finish="bubblegum"] { --bg: var(--sunshine); --accent: var(--cream); }
 body[data-finish="real"] { --bg: var(--candy); --accent: #FF3B3B; }
 
 /* Table states */
