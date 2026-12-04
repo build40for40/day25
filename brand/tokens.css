@@ -26,6 +26,9 @@
   --deep-cobalt: #1F4FB5;
   --gold: #E0B04F;
   --mint: #19D3B3;
+  --pineapple: #F5B92E;
+  --pineapple-glow: #FBE8A6;
+  --leaf: #1F7A3A;
 
   /* Semantic: these change with the finish */
   --bg: var(--lagoon);
