@@ -37,7 +37,14 @@ describe('parseSttMessage', () => {
       type: 'turn',
       turn: 2,
       utterance: { text: 'So, the launch name.', startMs: 1200, endMs: 2100 },
+      speaker: null,
     });
+  });
+
+  it('reads the speaker label, and treats PENDING as unknown', () => {
+    const said = (speaker_label: string) => turn({ end_of_turn: true, transcript: 'hi', speaker_label, words: [word('hi', 0, 300)] });
+    expect(parseSttMessage(said('B'))).toMatchObject({ type: 'turn', speaker: 'B' });
+    expect(parseSttMessage(said('PENDING'))).toMatchObject({ type: 'turn', speaker: null });
   });
 
   it('falls back to the transcript when an end of turn has no utterance', () => {
@@ -82,5 +89,6 @@ describe('buildSttUrl', () => {
   it('fills in the realtime model on a bare URL', () => {
     const url = new URL(buildSttUrl('wss://streaming.assemblyai.com/v3/ws', { token: 't', sampleRate: 16000 }));
     expect(url.searchParams.get('speech_model')).toBe('assemblyai-stt-3-7-realtime');
+    expect(url.searchParams.get('speaker_labels')).toBe('true');
   });
 });

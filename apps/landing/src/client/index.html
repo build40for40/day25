@@ -237,6 +237,42 @@
       .wave span:nth-child(5) { animation-delay: -0.2s; }
       @keyframes wave { 0%, 100% { height: 22%; } 50% { height: 90%; } }
       body[data-deaf] .wave span { animation-play-state: paused; opacity: 0.35; }
+      /* The teleprompter: the last few lines it heard, newest at the bottom, older ones fading off the top. */
+      .said {
+        width: 100%;
+        height: calc(3 * 1.45em + 2 * 4px);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 4px;
+        overflow: hidden;
+        font-size: 16px;
+        line-height: 1.45;
+        text-align: left;
+        color: color-mix(in srgb, var(--ink) 85%, var(--bg));
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+        mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+      }
+      .said p { flex: none; }
+      .said .live { opacity: 0.7; }
+      .said .placeholder { text-align: center; opacity: 0.6; }
+      .said .who {
+        display: inline-block;
+        min-width: 1.7em;
+        margin-right: 8px;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        font: 500 12px/1.4 var(--font-mono);
+        text-align: center;
+        vertical-align: 1px;
+        color: var(--night);
+        background: var(--mint);
+      }
+      .said .who[data-voice="1"] { background: var(--sunshine); }
+      .said .who[data-voice="2"] { background: var(--candy); }
+      .said .who[data-voice="3"] { background: var(--lagoon); }
+      .said .who[data-voice="4"] { background: var(--cream); }
+      body[data-deaf] .said { opacity: 0.35; }
       .countdown {
         font: 400 var(--text-numeral)/var(--leading-numeral) var(--font-display);
         font-variant-numeric: tabular-nums;
@@ -248,6 +284,7 @@
         .fruit { width: 17rem; }
         .table-panel { max-width: 40rem; }
         .table-panel .status { font-size: 24px; }
+        .said { font-size: 18px; }
       }
       .table-panel[data-lit="true"] p:not(.shout) { font-size: 19px; font-weight: 700; }
 
@@ -515,6 +552,7 @@
         </div>
         <div class="table-panel">
           <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div id="said-listening" class="said"></div>
           <p class="status">Fresh and green. Carry on.</p>
           <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
         </div>
@@ -526,6 +564,7 @@
         </div>
         <div class="table-panel">
           <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div id="said-drifting" class="said"></div>
           <p class="eyebrow">Starting to ripen</p>
           <p class="status">That sounds like a tangent. Steer back and I'll stay green.</p>
           <p id="check-trouble-drifting" class="small" hidden>I can't check for drift right now. Still listening.</p>
