@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { briefFromText, formatClock, scoreLine, transcriptFile, transcriptFilename } from './ui';
+import {
+  agendaPreview,
+  briefFromFields,
+  briefFromText,
+  formatClock,
+  scoreLine,
+  transcriptFile,
+  transcriptFilename,
+} from './ui';
 
 describe('formatClock', () => {
   it('shows minutes and seconds', () => {
@@ -32,6 +40,30 @@ describe('briefFromText', () => {
     const brief = briefFromText('Agree the Q1 budget');
     expect(brief.purpose).toBe('Agree the Q1 budget');
     expect(brief.outcome).toBe('Agree the Q1 budget');
+  });
+});
+
+describe('briefFromFields', () => {
+  it('tidies the fields and turns agenda lines into items', () => {
+    expect(
+      briefFromFields({
+        purpose: '  Pick the   name ',
+        outcome: 'One name\n',
+        context: '',
+        agenda: '- Recap\n\n2. Vote \n• Next steps',
+      }),
+    ).toEqual({ purpose: 'Pick the name', outcome: 'One name', context: '', agenda: ['Recap', 'Vote', 'Next steps'] });
+  });
+
+  it('needs a purpose and an outcome', () => {
+    expect(briefFromFields({ purpose: 'Pick the name', outcome: '  ', context: '', agenda: '' })).toBeNull();
+  });
+});
+
+describe('agendaPreview', () => {
+  it('shows a short agenda whole and folds a long one into "more"', () => {
+    expect(agendaPreview(['a', 'b', 'c', 'd'])).toEqual({ items: ['a', 'b', 'c', 'd'], more: 0 });
+    expect(agendaPreview(['a', 'b', 'c', 'd', 'e', 'f'])).toEqual({ items: ['a', 'b', 'c'], more: 3 });
   });
 });
 

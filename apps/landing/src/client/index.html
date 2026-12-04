@@ -184,9 +184,76 @@
       @keyframes wave { 0%, 100% { height: 22%; } 50% { height: 90%; } }
       body[data-deaf] .wave span { animation-play-state: paused; opacity: 0.35; }
       .status { color: var(--go); font-weight: 600; font-size: 1.15rem; }
-      .goal-line { color: var(--soft); max-width: 30rem; overflow-wrap: anywhere; }
+
+      .glance { width: 100%; max-width: 34rem; margin: 24px auto 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: left; }
+      .glance-brief { width: 100%; margin: 0; display: grid; gap: 10px; }
+      .glance-brief div { min-width: 0; }
+      .glance-brief dt { color: var(--soft); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+      .glance-brief dd {
+        margin: 0;
+        font-size: clamp(1.35rem, 5.4vw, 2.1rem);
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+      }
+      .glance-agenda { width: 100%; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+      .glance-agenda li {
+        max-width: 100%;
+        padding: 3px 12px;
+        border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        border-radius: 999px;
+        font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .glance-agenda li.more { border-style: dashed; color: var(--soft); }
+      .glance .ghost { min-height: 40px; padding: 6px 16px; font-size: 0.9rem; border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+      body[data-look="calm"] .glance { max-width: 30rem; gap: 8px; }
+      body[data-look="calm"] .glance-brief { gap: 6px; text-align: center; }
+      body[data-look="calm"] .glance-brief div {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        line-height: 1.35;
+      }
+      body[data-look="calm"] .glance-brief dt { display: inline; margin-right: 6px; font-size: 0.72rem; }
+      body[data-look="calm"] .glance-brief dd { display: inline; font-size: 1rem; font-weight: 500; color: var(--soft); }
+      body[data-look="calm"] .glance-agenda { justify-content: center; }
+      body[data-look="calm"] .glance-agenda li { font-size: 0.85rem; padding: 1px 10px; color: var(--soft); }
+      @media (min-width: 900px) {
+        .glance { max-width: 44rem; }
+        .glance-brief dd { font-size: 2.3rem; }
+      }
+
+      .editor {
+        width: min(calc(100% - 32px), 32rem);
+        max-height: calc(100svh - 32px);
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--paper);
+        color: var(--ink);
+        overflow-y: auto;
+      }
+      .editor::backdrop { background: color-mix(in srgb, #000 45%, transparent); }
+      .editor form { margin: 0; gap: 14px; }
+      .editor h2 { font-size: 1.5rem; }
+      .editor label { display: grid; gap: 6px; font-weight: 600; }
+      .editor label span { color: var(--soft); font-weight: 400; font-size: 0.85rem; }
+      .editor textarea { min-height: 0; }
+      .editor .row { justify-content: flex-end; }
 
       .pineapple { width: min(48vw, 220px); height: auto; overflow: visible; }
+      #screen-warning .pineapple { width: min(30vw, 150px); }
       .pineapple.dim { --body: var(--line); --leaves: var(--soft); --scales: var(--soft); opacity: 0.8; }
       .pineapple.lit {
         --body: var(--pine);
@@ -288,7 +355,7 @@
         <div id="words" class="words" aria-live="polite"></div>
         <p id="brief-trouble" class="small" hidden>The brief writer is having a moment. Typing it in the box below always works.</p>
         <button id="lock" class="big small-big" type="button">Lock it in</button>
-        <p class="small">Or say "pineapple, let's go".</p>
+        <p class="small">No need to press anything. Just talk, and I'll start by myself once I've got the gist. Lock it in if you're ready sooner.</p>
         <details id="paste-box">
           <summary>Rather type it?</summary>
           <form id="paste-form">
@@ -318,7 +385,6 @@
       <section id="screen-listening" class="screen" hidden>
         <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <p class="status">Listening. Carry on.</p>
-        <p id="goal-line" class="goal-line"></p>
         <p id="check-trouble" class="small" hidden>Can't reach the drift judge right now. Still listening, still trying.</p>
       </section>
 
@@ -327,13 +393,20 @@
         <p class="eyebrow territory">Pineapple territory</p>
         <p id="countdown" class="countdown"></p>
         <p>Pineapple incoming unless you get back on topic.</p>
-        <p id="warning-goal" class="goal-line"></p>
       </section>
 
       <section id="screen-pineapple" class="screen" hidden>
         <svg id="pineapple-lit" class="pineapple lit" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
         <p class="shout" role="status">Pineapple</p>
-        <p id="pineapple-goal" class="goal-line"></p>
+      </section>
+
+      <section id="glance" class="glance" aria-label="The brief" hidden>
+        <dl class="glance-brief">
+          <div><dt>Here to</dt><dd id="glance-purpose"></dd></div>
+          <div><dt>Done when</dt><dd id="glance-outcome"></dd></div>
+        </dl>
+        <ol id="glance-agenda" class="glance-agenda" aria-label="Agenda" hidden></ol>
+        <button id="edit-brief" class="ghost" type="button">Edit brief</button>
       </section>
 
       <section id="screen-ended" class="screen" hidden>
@@ -353,6 +426,21 @@
         <p class="small">The transcript only lives in this tab. Download it now or it's gone when you close it.</p>
       </section>
     </main>
+
+    <dialog id="brief-editor" class="editor" aria-labelledby="brief-editor-title">
+      <form id="brief-form">
+        <h2 id="brief-editor-title">Fix the brief</h2>
+        <p class="small">Pineapple keeps listening while you tweak it.</p>
+        <label>Here to<textarea id="edit-purpose" rows="2" required maxlength="200"></textarea></label>
+        <label>Done when<textarea id="edit-outcome" rows="2" required maxlength="200"></textarea></label>
+        <label>Context <span>Anything Pineapple should know, like who the client is.</span><textarea id="edit-context" rows="2" maxlength="600"></textarea></label>
+        <label>Agenda <span>One item per line. Optional.</span><textarea id="edit-agenda" rows="3" maxlength="600"></textarea></label>
+        <div class="row">
+          <button id="edit-cancel" class="ghost" type="button">Cancel</button>
+          <button class="primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
 
     <footer id="footer">Day 25 of <a href="https://build40for40.com">40 for 40</a>, built live on <a href="https://www.twitch.tv/40for40">Twitch</a>. <a href="https://github.com/build40for40/day25">Read the code</a>, MIT licence.</footer>
 

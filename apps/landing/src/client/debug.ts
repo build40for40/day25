@@ -59,7 +59,7 @@ export function fakeBrief(transcript: string): BriefResult {
     purpose: purposeStated ? 'Pick the name for the spring campaign' : '',
     outcome: outcomeStated ? 'One name everyone signs off on, plus a runner up' : '',
     context: purposeStated ? 'The client is a sparkling water brand.' : '',
-    agenda: [],
+    agenda: purposeStated ? ['Recap the shortlist', 'Vote on the top two', 'Agree a runner up'] : [],
     purposeStated,
     outcomeStated,
   };
