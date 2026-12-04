@@ -44,18 +44,18 @@ The brief's two activations are the two halves of this: **Briefing** is chaos mo
 stateDiagram-v2
   [*] --> Idle
   Idle --> Briefing: click Start, mic granted
-  Briefing --> Confirming: purpose and outcome heard
+  Briefing --> Confirming: Claude can guess purpose and outcome
   Briefing --> Confirming: brief typed or pasted
   Briefing --> Confirming: "pineapple, let's go" or click Lock in
   Confirming --> Briefing: click Edit
   Confirming --> OnTrack: 10 s pass or click Go
-  OnTrack --> Drifting: a check says off topic
+  OnTrack --> Drifting: two off-topic checks in a row
   Drifting --> OnTrack: a check says on topic
   Drifting --> Warning: still off topic after 45 s
-  Warning --> OnTrack: two on-topic checks in a row
+  Warning --> OnTrack: an on-topic check
   Warning --> Pineapple: still off topic after 90 s more
   Pineapple --> Pineapple: still off topic, show it again every 60 s
-  Pineapple --> OnTrack: two on-topic checks in a row
+  Pineapple --> OnTrack: an on-topic check
   OnTrack --> Pineapple: someone says "pineapple"
   Drifting --> Pineapple: someone says "pineapple"
   Warning --> Pineapple: someone says "pineapple"
@@ -104,13 +104,15 @@ While in Briefing, the page sends the briefing transcript so far to `POST /brief
 }
 ```
 
-Code, not the model, decides when the brief is ready: `purposeStated && outcomeStated`, and the turn has ended. The agenda and context are optional extras. Context is background TypeSafe couldn't otherwise know, like who the client is or what's already ruled out, so it can tell a relevant detour from a real tangent.
+Nobody has to say the purpose or outcome outright. Claude always returns its best guess, one short line each, and sets `purposeStated` and `outcomeStated` once enough has been said to make a reasonable guess. Getting it 80 to 90% right is fine, because the brief can be edited during the meeting. Code, not the model, decides when the brief is ready: both flags, and the turn has ended. If Claude has a purpose and outcome but still hasn't set the flags after 2 minutes of briefing talk, the meeting starts anyway with its best guess. Nobody has to click or say "let's go", though both still work as shortcuts. The agenda and context are optional extras. Context is background TypeSafe couldn't otherwise know, like who the client is or what's already ruled out, so it can tell a relevant detour from a real tangent.
 
 A briefing rarely runs past 5 minutes, so it's a dozen calls of a few thousand tokens each: pennies per meeting. The prompt says plainly that the first minutes of a meeting are often small talk and that only statements about what this meeting is for count, since pre-meeting chatter is the main false positive.
 
 ### Playback before it starts
 
 Confirming shows the room what Pineapple understood ("Here to: pick the launch name. Done when: one name everyone signs off on.") for 10 seconds with an Edit button, then starts. That answers the open question about playing back the brief: yes, because it's cheap, and it gives the room a natural moment to fix a misheard goal before it turns into false pineapples for an hour.
+
+During the meeting, Edit brief lets anyone fix the purpose, outcome or context without stopping. Saving sends `updateBrief`, which swaps the brief, clears the drift timers and puts the room back on track. The warning and pineapple screens show the brief's purpose and outcome at a glance, so the room can see what it should be talking about.
 
 If nothing is ready after 5 minutes, Pineapple stays in chaos mode and shows a nudge: "Tell me what this meeting is for and what done looks like."
 
@@ -170,23 +172,25 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 
 | Stage | Starts when | On screen |
 | --- | --- | --- |
-| **Drifting** | A check says off topic | Nothing changes. The room gets 45 seconds of free drift. |
+| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. |
 | **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 90 seconds unless you get back on topic." |
 | **Pineapple** | Still off topic when the countdown runs out | The pineapple lights up and says "Pineapple". It shows again every 60 seconds until the room is back on track. |
 
-- **Back on track** means two on-topic checks in a row from Warning or Pineapple, and one from Drifting. The timers start from scratch next time.
+- **Back on track** takes one on-topic check from any stage. Once the room is drifting, checks judge only the last 30 seconds, so old off-topic talk doesn't hold it back, and an unsure check counts as back on track when it leans on topic (`towardsOutcome` or `onAgenda` above 0.5, and `smallTalk` not a yes). After recovering, checks never look back past that moment. The timers start from scratch next time.
+- **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 90 second countdown always shows before the judge calls a pineapple.
 - **No sound.** Pineapple is visual only.
 - **The count** goes up once per pineapple, not on every 60 second repeat.
-- **Unsure checks** hold the current stage and its timers, so a muddled stretch of transcript neither lights nor clears the pineapple.
+- **Unsure checks** pause the drift timers, so a muddled stretch of transcript can't light the pineapple on its own.
 
-Every number here (45 s, 90 s, 60 s, two checks, 0.7 and 0.3, the 90 s window, 25 words) lives in one config object in `packages/drift`, so the eval runner can sweep them.
+Every number here (45 s, 90 s, 60 s, two off checks, one recovery check, 0.7, 0.5 and 0.3, the 90 s and 30 s windows, 25 words) lives in one config object in `packages/drift`, so the eval runner can sweep them.
 
 ## When someone says "pineapple"
 
-Once the goal is locked, anyone can say "pineapple", just like the original ritual.
+Once the goal is locked, anyone can say "pineapple", just like the original ritual. It only counts when the word is said on its own, at most with a couple of other words ("Pineapple!", "Okay, pineapple."). "Pineapple is the app" or "is Pineapple listening?" don't count, because people talk about the app by name.
 
 - **If the pineapple isn't lit,** it lights straight away, counts as a pineapple called by the room, and the moment is marked: the time, the 90 second window and the last check's judgments. A human caught drift the model missed (or hadn't called yet), which is exactly the label the evals need.
 - **If it's already lit,** nothing happens.
+- **Forgiven like any other:** once the room is back on topic, one on-topic check clears it.
 
 The marks live in memory with the rest of the transcript. To turn them into eval data, the end of meeting screen offers a "Download transcript" button that saves the transcript with the marks to that device. Nothing is sent anywhere or kept by us, so this stays inside "never store transcripts".
 
