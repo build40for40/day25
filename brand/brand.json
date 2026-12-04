@@ -170,9 +170,56 @@
     "rules": [
       "Quiet while listening: only a slow waveform and a gentle bob",
       "The pineapple moment: a 0.5s pop, a wobble and a pulsing halo, then it settles",
-      "The zero scoreboard may bounce once. Nothing else loops",
-      "Respect prefers-reduced-motion: no wobble, no pulse, no bob"
-    ]
+      "The zero scoreboard may bounce once. Only the wordmark pour (below) is allowed to loop, and only on the landing page and the Idle screen",
+      "Respect prefers-reduced-motion: no wobble, no pulse, no bob, no pour"
+    ],
+
+    "wordmarkPour": {
+      "status": "Base standard, not final. Ben and Anastasia can change any number here, or the whole idea, as long as they note what they changed in the PR.",
+      "origin": "Taken from the Pineapple Weird draft. Only the movement is kept. The font, colours and layout of that draft are not part of the brand.",
+      "what": "The giant PINEAPPLE wordmark is alive. Every letter squashes tall and thin, then fat and wide, then settles, like paint or juice being poured. Each letter starts a beat after the one before, so the squeeze rolls along the word like a wave.",
+      "where": [
+        "The PINEAPPLE wordmark behind the pineapple on the landing page and the Idle screen",
+        "Section titles on the landing page, once, as they scroll into view (optional)",
+        "Never on the working screens: not while listening, on track, or lit. There the wordmark is still"
+      ],
+      "files": {
+        "css": "brand/motion.css",
+        "tokens": "brand/tokens.css (--pour-* and --letter-1 to --letter-4)"
+      },
+      "markup": "<h1 class=\"wordmark-pour\" aria-label=\"Pineapple\"><span style=\"--i:0\">P</span><span style=\"--i:1\">I</span> ... one span per letter, --i counting up from 0</h1>",
+      "keyframes": [
+        { "at": "0% and 100%", "scaleX": 1.12, "scaleY": 1.0, "note": "Wide and calm. The rest pose" },
+        { "at": "35%", "scaleX": 0.7, "scaleY": 1.18, "translateY": "-2%", "note": "Pinched tall and thin, like the neck of a bottle" },
+        { "at": "65%", "scaleX": 1.05, "scaleY": 0.9, "translateY": "1%", "note": "Slumps fat and low, then recovers" }
+      ],
+      "timing": {
+        "duration": "4.4s per loop",
+        "stagger": "0.22s between letters, so the wave takes about 2s to cross the word",
+        "easing": "ease-in-out",
+        "pivot": "bottom centre of each letter, so letters stay on the baseline"
+      },
+      "colour": {
+        "rule": "Each letter takes the next colour in the finish's letter set, round and round, instead of one flat Cream. Pick from the palette only.",
+        "letterSets": {
+          "lagoon": ["Cream", "Sunshine", "Night", "Deep cobalt"],
+          "bubblegum": ["Deep cobalt", "Bubblegum", "Night", "Cobalt"],
+          "real": ["Deep cobalt", "Night", "Cream", "Sunshine"]
+        },
+        "contrastNote": "On Bubblegum every letter passes 3:1. On Lagoon and The real thing, Cream and Sunshine fall short, which is fine only because the wordmark is decorative (aria-hidden, with a real heading on the page). Keep at most half the letters in a failing colour, and never use the wordmark as the only way to read the name."
+      },
+      "fontNote": "Bagel Fat One has no width axis, so the pour is done with scaleX and scaleY, not font-variation-settings. If a variable font with a width axis is ever adopted, animate that axis between wide and narrow instead, and keep the same timing.",
+      "reducedMotion": "No animation. Letters sit in their rest pose, still in their colours.",
+      "tryThese": [
+        "Slower and lazier (8s), or snappier (2s)",
+        "Reverse the wave so it rolls right to left",
+        "Make the pinch deeper (scaleX 0.5) for a stranger, more liquid feel",
+        "Colour only the letters that are pinched",
+        "Run the pour once when the page opens, then settle",
+        "Tie it to the meeting: still while listening, a single pour when the pineapple lights"
+      ],
+      "prompt": "Animate the giant PINEAPPLE wordmark so it feels like a liquid being poured. Split the word into one span per letter. Use the brand display font (Bagel Fat One, capitals). On a 4.4 second loop, each letter squashes thin and tall (scaleX 0.7, scaleY 1.18, pivoting from its bottom centre), then slumps fat and low (scaleX 1.05, scaleY 0.9), then rests wide (scaleX 1.12). Start each letter 0.22 seconds after the one before so the squeeze rolls across the word like a wave. Colour each letter from the current finish's letter set instead of one flat colour. Loop only on the landing page and the Idle screen. Keep it perfectly still on the working screens, and stop it entirely under prefers-reduced-motion. Use the --pour-* and --letter-* tokens from brand/tokens.css and the .wordmark-pour class from brand/motion.css. Then try changing one number at a time (duration, stagger, pinch depth, direction, colours) and keep what looks best on a phone at 390px wide."
+    }
   },
 
   "voice": {

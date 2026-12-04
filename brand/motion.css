@@ -1,0 +1,48 @@
+/* The wordmark pour. Needs brand/tokens.css.
+   Base standard, not final: change the --pour-* numbers in tokens.css, or this file, and note it in the PR.
+   The spec and a prompt for agents live in motion.wordmarkPour in brand/brand.json.
+
+   Markup, one span per letter, --i counting up from 0:
+   <h1 class="wordmark-pour" aria-label="Pineapple">
+     <span style="--i:0">P</span><span style="--i:1">I</span><span style="--i:2">N</span>...
+   </h1>
+   Add data-pour="off" to hold it still (the working screens). */
+
+.wordmark-pour {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--text-wordmark);
+  line-height: var(--leading-wordmark);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--wordmark);
+}
+
+.wordmark-pour > span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transform: scale(var(--pour-wide), 1);
+  animation: pineapple-pour var(--pour-duration) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * var(--pour-stagger));
+}
+
+.wordmark-pour > span:nth-child(4n + 1) { color: var(--letter-1); }
+.wordmark-pour > span:nth-child(4n + 2) { color: var(--letter-2); }
+.wordmark-pour > span:nth-child(4n + 3) { color: var(--letter-3); }
+.wordmark-pour > span:nth-child(4n + 4) { color: var(--letter-4); }
+
+@keyframes pineapple-pour {
+  0%, 100% { transform: scale(var(--pour-wide), 1) translateY(0); }
+  35%      { transform: scale(var(--pour-pinch-x), var(--pour-pinch-y)) translateY(-2%); }
+  65%      { transform: scale(var(--pour-slump-x), var(--pour-slump-y)) translateY(1%); }
+}
+
+.wordmark-pour[data-pour="off"] > span { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-pour > span { animation: none; }
+}
