@@ -357,6 +357,14 @@ describe('spoken pineapple', () => {
     expect(m.state.stats.marks).toHaveLength(1);
   });
 
+  it('ignores the word when room calls are turned off', () => {
+    const m = lockedMeeting({ ...defaultConfig, roomCalls: false });
+    const fx = m.send(say('Pineapple is the app we are building', 10 * S));
+    expect(m.stage).toBe('onTrack');
+    expect(fx.some((effect) => effect.type === 'markPineapple')).toBe(false);
+    expect(m.state.stats.calledByRoom).toBe(0);
+  });
+
   it('does nothing when the pineapple is already lit', () => {
     const m = drifting(10 * S);
     m.send(tick(150 * S));

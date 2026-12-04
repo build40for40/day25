@@ -244,7 +244,7 @@ function hear(s: MachineState, utterance: Utterance, now: number, fx: Effect[], 
 
   s.transcript = [...s.transcript, { utterance, heardAtMs: now }];
   s.checkWordsPending += words;
-  if (saysPineapple(utterance.text) && s.stage !== 'pineapple') roomCallsPineapple(s, now, fx, config);
+  if (config.roomCalls && saysPineapple(utterance.text) && s.stage !== 'pineapple') roomCallsPineapple(s, now, fx, config);
   settleChecks(s, now, fx, config);
 }
 

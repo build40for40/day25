@@ -17,6 +17,7 @@ export interface DriftConfig {
   recoverChecksFromWarning: number;
   meetingCapMs: number;
   idleStopMs: number;
+  roomCalls: boolean;
 }
 
 const SECOND = 1000;
@@ -29,7 +30,7 @@ export const defaultConfig: DriftConfig = {
   windowMaxWords: 400,
   checkMinNewWords: 25,
   checkEveryMs: 20 * SECOND,
-  maxChecks: 150,
+  maxChecks: 250,
   briefMinNewWords: 15,
   briefMinIntervalMs: 5 * SECOND,
   briefNudgeAfterMs: 5 * MINUTE,
@@ -41,4 +42,5 @@ export const defaultConfig: DriftConfig = {
   recoverChecksFromWarning: 2,
   meetingCapMs: 30 * MINUTE,
   idleStopMs: 10 * MINUTE,
+  roomCalls: true,
 };

@@ -48,6 +48,7 @@ export const replayConfig: DriftConfig = {
   meetingCapMs: Number.POSITIVE_INFINITY,
   idleStopMs: Number.POSITIVE_INFINITY,
   maxChecks: Number.POSITIVE_INFINITY,
+  roomCalls: false,
 };
 
 interface Pending {

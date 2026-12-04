@@ -37,7 +37,7 @@ start.addEventListener('click', async () => {
   finals.replaceChildren();
   try {
     listening = await startListening({
-      ...(await session()),
+      connect: session,
       echoCancellation: echo.checked,
       noiseSuppression: noise.checked,
       onUtterance: ({ text, startMs, endMs }) => {

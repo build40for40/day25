@@ -9,6 +9,7 @@ import { toUtterances } from './utterances';
 const transcriptsDir = new URL('../transcripts/', import.meta.url);
 const outDir = new URL('../out/', import.meta.url);
 const fresh = process.argv.includes('--fresh');
+const roomCalls = process.argv.includes('--room-calls');
 const env = {
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   TYPESAFE_API_KEY: process.env.TYPESAFE_API_KEY,
@@ -92,7 +93,7 @@ const rows: Row[] = await Promise.all(
     const transcript = await readFile(new URL(`${name}.txt`, transcriptsDir), 'utf8');
     const utterances = toUtterances(transcript);
     const brief = await briefFor(name, transcript);
-    const result = await replay(utterances, brief, (b, recent) => judgeDrift(b, recent, env));
+    const result = await replay(utterances, brief, (b, recent) => judgeDrift(b, recent, env), { config: { roomCalls } });
     await writeFile(new URL(`${name}/report.md`, outDir), reportText(name, heldOut.has(name), brief, utterances, result));
     await writeFile(new URL(`${name}/result.json`, outDir), JSON.stringify(result, null, 2));
     console.log(`${name}: ${result.checks} checks, ${result.pineapples} pineapples`);

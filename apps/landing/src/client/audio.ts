@@ -37,9 +37,11 @@ export class ListeningError extends Error {
 }
 
 export interface ListeningOptions {
-  token: string;
-  /** The WebSocket URL from /session. Defaults to AssemblyAI's global endpoint. */
-  wsUrl?: string;
+  /**
+   * Gets a transcription token, and optionally the WebSocket URL from /session.
+   * Called only once the mic is granted, so no billed session opens while the browser is still asking.
+   */
+  connect(): Promise<{ token: string; wsUrl?: string }>;
   onUtterance(utterance: Utterance): void;
   /** Live words for the turn in progress, and '' once that turn becomes an utterance. */
   onInterim?(text: string): void;
@@ -289,39 +291,36 @@ export async function startListening(options: ListeningOptions): Promise<Listeni
     await stt?.close();
   }
 
-  const sttUrl = buildSttUrl(options.wsUrl ?? STT_URL, { token: options.token, sampleRate: outRate });
-  const sttReady = connectStt(sttUrl, {
-    onPartial: (text) => options.onInterim?.(text),
-    onUtterance: (utterance) => {
-      options.onUtterance({
-        text: utterance.text,
-        startMs: Math.round(meetingMs(utterance.startMs)),
-        endMs: Math.round(meetingMs(utterance.endMs)),
-      });
-      options.onInterim?.('');
-    },
-    onClose: (error) => {
-      if (error) fail(sttFailure(error));
-    },
-  });
-
-  const graphReady = buildGraph();
+  let fromConnect = false;
   try {
-    [stt, mic] = await Promise.all([
-      sttReady.catch((err: unknown) => {
-        throw err instanceof SttError ? sttFailure(err, false) : err;
-      }),
-      graphReady,
-    ]);
+    mic = await buildGraph();
+    fromConnect = true;
+    const { token, wsUrl } = await options.connect();
+    fromConnect = false;
+    const sttUrl = buildSttUrl(wsUrl ?? STT_URL, { token, sampleRate: outRate });
+    stt = await connectStt(sttUrl, {
+      onPartial: (text) => options.onInterim?.(text),
+      onUtterance: (utterance) => {
+        options.onUtterance({
+          text: utterance.text,
+          startMs: Math.round(meetingMs(utterance.startMs)),
+          endMs: Math.round(meetingMs(utterance.endMs)),
+        });
+        options.onInterim?.('');
+      },
+      onClose: (error) => {
+        if (error) fail(sttFailure(error));
+      },
+    }).catch((err: unknown) => {
+      throw err instanceof SttError ? sttFailure(err, false) : err;
+    });
   } catch (err) {
-    void graphReady.then((graph) => {
-      mic = graph;
-      dropGraph();
-    }, () => {});
-    void sttReady.then((connection) => connection.close(), () => {});
+    dropGraph();
     state = 'stopped';
     options.onStateChange?.('stopped');
-    throw err instanceof ListeningError ? err : new ListeningError('connection', "Couldn't start listening.", { cause: err });
+    throw err instanceof ListeningError || fromConnect
+      ? err
+      : new ListeningError('connection', "Couldn't start listening.", { cause: err });
   }
 
   context.addEventListener('statechange', onContextState);

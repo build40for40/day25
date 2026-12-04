@@ -30,7 +30,7 @@ For each transcript it:
 
 About 30 percent of the transcripts are held out for testing, picked by hashing their names, so the same ones are held out every run and as more transcripts arrive. `evals/out/held-out.json` records which. Tune on the others, and look at the held out ones only to check the result.
 
-Pineapples called by the room are spoken "pineapple"s. In the Day 25 meeting the product is called Pineapple, so every mention counts, and those say nothing about the judge.
+Spoken "pineapple"s are ignored by default, because in our own plan meetings the word is usually the product's name, not someone calling drift. Pass `--room-calls` to count them, for transcripts downloaded from real Pineapple meetings where each one marks drift the judge missed.
 
 ## Labelling
 
