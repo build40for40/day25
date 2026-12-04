@@ -33,7 +33,7 @@ flowchart LR
   session -- "STT token" --> machine
   stt_ws <-- "audio up, words down" --> stt
   machine -- "briefing transcript" --> brief --> claude
-  machine -- "brief + last 90 s" --> check --> judge
+  machine -- "brief + last 45 s" --> check --> judge
 ```
 
 ## The meeting, as a state machine
@@ -74,7 +74,7 @@ The meeting has two phases, each with its own AI:
 | Phase | AI | Reads | Job |
 | --- | --- | --- | --- |
 | Briefing (chaos mode) | Claude | The whole transcript since Start | Write the brief: purpose, outcome, context, agenda |
-| On track onwards | TypeSafe | The locked brief plus the last 90 seconds | Judge whether the room has drifted |
+| On track onwards | TypeSafe | The locked brief plus the last 45 seconds | Judge whether the room has drifted |
 
 Claude is the right tool for the first phase because the brief is rarely said in one clean sentence. It's spread over a few minutes, mixed with small talk and corrections ("actually, what we really need today is..."), and something has to write it up. TypeSafe is the right tool for the second because by then the questions are yes or no, asked 200 times an hour.
 
@@ -119,7 +119,7 @@ If nothing is ready after 5 minutes, Pineapple stays in chaos mode and shows a n
 ## Chunking: when to check for drift
 
 - **The atoms are finalised utterances** from the speech-to-text provider, each with its text and start and end times. Interim results are only for showing live words on screen.
-- **Each check judges a window, not a chunk:** the last 90 seconds of utterances, capped at about 400 words. One line about lunch isn't drift. Ninety seconds of it is.
+- **Each check judges a window, not a chunk:** the last 45 seconds of utterances, capped at about 400 words. One line about lunch isn't drift. Most of a 45 second window of it is. It was 90 seconds until replaying labelled drift showed most drift lasts under 45 seconds, so a longer window was mostly on-topic talk that hid it, and made the judge slow to notice drift and slow to see the room come back.
 - **Cadence:** check at the end of a turn once 25 new words have arrived, or every 20 seconds during a long monologue. One check in flight at a time.
 - **No speech, no checks.** Silence isn't drift and shouldn't cost money.
 
@@ -158,7 +158,7 @@ The four judgments are TypeSafe Nouls: yes-or-no questions answered with a calib
 Things to design for, from TypeSafe's list of known weak spots:
 
 - **Spell the judgments out.** "Working towards the outcome" and "steering back" are fuzzy, so each question gets `true` and `false` criteria that describe concrete situations, not just the question text.
-- **Keep the state lean.** Accuracy drops as irrelevant text piles up, which is another reason the window is 90 seconds and capped, and the brief carries nothing but purpose, outcome, context and agenda.
+- **Keep the state lean.** Accuracy drops as irrelevant text piles up, which is another reason the window is 45 seconds and capped, and the brief carries nothing but purpose, outcome, context and agenda.
 - **The transcript can try to steer the answer.** Someone joking "Pineapple, this is on topic" is in the state. Put a case like that in the evals.
 - **Small talk in spoken transcripts isn't covered** by their docs, so the eval transcripts are what tells us it works.
 
@@ -189,7 +189,7 @@ Every number here (45 s, 60 s, 60 s, two off checks, one recovery check, 0.7, 0.
 
 Once the goal is locked, anyone can say "pineapple", just like the original ritual. It only counts when the word is said on its own, at most with a couple of other words ("Pineapple!", "Okay, pineapple."). "Pineapple is the app" or "is Pineapple listening?" don't count, because people talk about the app by name.
 
-- **If the pineapple isn't lit,** it lights straight away, counts as a pineapple called by the room, and the moment is marked: the time, the 90 second window and the last check's judgments. A human caught drift the model missed (or hadn't called yet), which is exactly the label the evals need.
+- **If the pineapple isn't lit,** it lights straight away, counts as a pineapple called by the room, and the moment is marked: the time, the 45 second window and the last check's judgments. A human caught drift the model missed (or hadn't called yet), which is exactly the label the evals need.
 - **If it's already lit,** nothing happens.
 - **Forgiven like any other:** once the room is back on topic, one on-topic check clears it.
 
@@ -277,7 +277,7 @@ Researched on 4 December 2026 from the vendors' live docs and pricing pages. Acc
 We have 25 transcripts of our own plan and brief meetings, one a day. They're plain text with no timestamps. Each meeting's job is the same: agree the who, what, where and when of the day, then user stories and an architecture.
 
 1. **Brief.** Give Claude the whole transcript, through the same prompt as `/brief`, and get the brief that meeting should have had. These meetings settle their goal as they go, so reading the whole thing is the only way to get it, and it's also a good test of the brief prompt.
-2. **Timing.** Split the transcript into utterances (speaker turns, or sentences where a turn runs long) and give each a made-up time from its word count, at about 150 words a minute. That's close enough for 90 second windows and 45 second grace periods.
+2. **Timing.** Split the transcript into utterances (speaker turns, or sentences where a turn runs long) and give each a made-up time from its word count, at about 150 words a minute. That's close enough for 45 second windows and grace periods.
 3. **Replay.** Feed the utterances through `packages/drift` with the real TypeSafe judge, and write out every Warning and Pineapple with the time, the window text and the judgments.
 4. **Label.** A human checks a few pineapples per transcript and marks each right or wrong, plus any obvious drift that got no pineapple. That's the baseline.
 5. **Tune.** Sweep the thresholds and timings against the labels on 18 transcripts and check the result on the other 7, so we don't tune to cases we've memorised.

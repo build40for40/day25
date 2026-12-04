@@ -270,9 +270,9 @@ describe('check cadence', () => {
     expect(types(m.send({ type: 'checkFailed', nowMs: 7 * S }))).toEqual(['requestCheck']);
   });
 
-  it('only sends the last 90 s', () => {
+  it('only sends the last 45 s', () => {
     const m = lockedMeeting();
-    m.send(say('early', 5 * S), say(words(25), 100 * S));
+    m.send(say('early', 5 * S), say(words(25), 55 * S));
     const request = m.effects.find((e) => e.type === 'requestCheck');
     expect(request?.type === 'requestCheck' && request.recent.map((u) => u.text)).toEqual([words(25)]);
   });
@@ -519,7 +519,8 @@ describe("Ben's first test", () => {
 
   it('forgives a room call as soon as the room is back on topic', () => {
     const { stages } = room(fairJudge, 90 * S, (t) => (t === 85 * S ? 'Okay, pineapple.' : null));
-    expect(stages.map((s) => s.stage)).toEqual(['pineapple', 'onTrack']);
+    expect(stages.map((s) => s.stage)).toEqual(['drifting', 'pineapple', 'onTrack']);
+    expect(stages[1]).toEqual({ atMs: 85 * S, stage: 'pineapple' });
     expect(stages.at(-1)!.atMs).toBeLessThanOrEqual(140 * S);
   });
 
