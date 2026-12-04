@@ -76,6 +76,8 @@ pnpm --filter @day25/evals compare baseline window45 atomic
 
 Each name is a variant from `src/variants.ts`: different questions, state or windows for TypeSafe, or a different config for the machine. A variant replays the tuning transcripts with the real judge and is scored against what a judge that knows the labels would do with the same timings: the warnings and pineapples it caught, the ones it raised outside any labelled drift, and the pineapples it lit on stories that tied back. `--split=held-out` scores the held out transcripts instead, once a variant has been picked. Results go to `evals/out/compare-<split>.md`, with every variant run so far side by side.
 
+Every plan and brief meeting has the same shape: the day's problem, then the 5 Ws, ideas on the board, honing in on one, user stories, architecture and dividing up the work. The `planBrief` variants give the judge that brief instead of the one Claude wrote from the whole transcript, built from each day's problem in the gitignored `evals/labels/problems.json` (`{ "<transcript>": "Day N, \"<problem>\": <a sentence or two>" }`). The grading page uses them too.
+
 TypeSafe answers are cached in `evals/out/cache/` by their exact request, so a variant that only changes code or thresholds costs nothing, and a crashed run picks up where it left off.
 
 ## Grading windows

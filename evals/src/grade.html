@@ -140,6 +140,13 @@
           line.append(b, text);
           brief.append(line);
         }
+        if (w.brief.agenda.length > 0) {
+          const line = document.createElement('div');
+          const b = document.createElement('b');
+          b.textContent = 'Agenda: ';
+          line.append(b, w.brief.agenda.join(' · '));
+          brief.append(line);
+        }
         $('lines').replaceChildren(
           ...w.lines.map((text) => {
             const p = document.createElement('p');

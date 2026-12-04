@@ -28,7 +28,7 @@ const SCHEMA = {
 
 export async function claudeOffTopic(brief: Brief, recent: Utterance[], env: JudgesEnv): Promise<boolean> {
   const content = JSON.stringify({
-    brief: { purpose: brief.purpose, outcome: brief.outcome },
+    brief: { purpose: brief.purpose, outcome: brief.outcome, ...(brief.agenda.length > 0 ? { agenda: brief.agenda } : {}) },
     recent: recent.map((u) => u.text).join('\n'),
   });
   return cached({ model: MODEL, system: SYSTEM, content }, async () => {

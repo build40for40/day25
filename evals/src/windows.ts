@@ -5,6 +5,7 @@ import { cached } from './cache';
 import { claudeOffTopic } from './claude-judge';
 import { pickHeldOut } from './holdout';
 import { outDir, readBrief, readLabels, transcriptNames, transcriptsDir } from './labelled';
+import { readPlanBrief } from './plan-brief';
 import { replayConfig } from './replay';
 import { toUtterances } from './utterances';
 
@@ -18,7 +19,7 @@ export interface SampledWindow {
   id: string;
   transcript: string;
   atMs: number;
-  brief: Pick<Brief, 'purpose' | 'outcome'>;
+  brief: Pick<Brief, 'purpose' | 'outcome' | 'agenda'>;
   lines: string[];
   label: 'drift' | 'onTopic';
   claude: 'off' | 'on';
@@ -36,11 +37,12 @@ export async function sampleWindows(env: JudgesEnv): Promise<SampledWindow[]> {
   for (const transcript of names.filter((n) => !heldOut.has(n))) {
     const utterances = toUtterances(await readFile(new URL(`${transcript}.txt`, transcriptsDir), 'utf8'));
     const spans = await readLabels(transcript, utterances);
-    const brief = await readBrief(transcript);
+    const planned = await readPlanBrief(transcript);
+    const written = await readBrief(transcript);
+    const brief = planned ?? (written ? { ...written, context: '' } : null);
     const run = await readFile(new URL(`variants/window45/${transcript}.json`, outDir), 'utf8').catch(() => null);
     if (!spans || !brief || !run) continue;
     const onClock = utterances.map((u) => ({ ...u, startMs: u.startMs + replayConfig.confirmMs, endMs: u.endMs + replayConfig.confirmMs }));
-    const briefWithoutContext = { ...brief, context: '' };
 
     for (const { atMs } of (JSON.parse(run) as { checkLog: { atMs: number }[] }).checkLog) {
       const recent = onClock.filter((u) => u.endMs > atMs - WINDOW_MS && u.endMs <= atMs);
@@ -49,12 +51,12 @@ export async function sampleWindows(env: JudgesEnv): Promise<SampledWindow[]> {
       const clear = !spans.some((s) => atMs > s.startMs - CLEAR_BEFORE_MS && atMs <= s.endMs + CLEAR_AFTER_MS);
       if (!deep && !clear) continue;
       const id = `${transcript}@${atMs}`;
-      recents.set(id, { brief: briefWithoutContext, recent });
+      recents.set(id, { brief, recent });
       pool.push({
         id,
         transcript,
         atMs,
-        brief: { purpose: brief.purpose, outcome: brief.outcome },
+        brief: { purpose: brief.purpose, outcome: brief.outcome, agenda: brief.agenda },
         lines: recent.map((u) => u.text),
         label: deep ? 'drift' : 'onTopic',
       });

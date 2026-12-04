@@ -1,4 +1,4 @@
-import { answer, defaultConfig, verdictFor, type DriftConfig, type Utterance } from '@day25/drift';
+import { answer, defaultConfig, verdictFor, type Brief, type DriftConfig, type Utterance } from '@day25/drift';
 import {
   askTypeSafe,
   driftRequest,
@@ -10,6 +10,7 @@ import {
   type NoulQuestion,
 } from '@day25/judges';
 import { cached } from './cache';
+import { readPlanBrief } from './plan-brief';
 import type { Judge } from './replay';
 
 export interface VariantContext {
@@ -20,6 +21,7 @@ export interface VariantContext {
 export interface Variant {
   description: string;
   config?: Partial<DriftConfig>;
+  brief?: (transcript: string) => Promise<Brief | null>;
   judge: (context: VariantContext) => Judge;
 }
 
@@ -125,6 +127,18 @@ const voting = (inner: (context: VariantContext) => Judge) => (context: VariantC
 };
 
 export const variants: Record<string, Variant> = {
+  planBrief: {
+    description: 'The shipped judge over the last 45 seconds, with a brief built from the day\'s problem and the plan and brief meeting\'s own outcome and agenda.',
+    config: { windowMs: 45 * SECOND },
+    brief: readPlanBrief,
+    judge: shipped,
+  },
+  planBriefSmoothed: {
+    description: 'The plan brief, on the smoothed machine: drift after one off check, recover after two.',
+    config: { windowMs: 45 * SECOND, driftAfterOffChecks: 1, recoverChecks: 2 },
+    brief: readPlanBrief,
+    judge: shipped,
+  },
   baseline: {
     description: 'The judge as first shipped: four questions over the last 90 seconds.',
     config: { windowMs: 90 * SECOND },

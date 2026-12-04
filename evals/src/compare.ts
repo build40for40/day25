@@ -46,7 +46,8 @@ for (const name of asked) {
   const variant = variants[name]!;
   const config = { ...replayConfig, ...variant.config };
   const results = await Promise.all(
-    labelled.map(async ({ name: transcript, utterances, spans, brief }) => {
+    labelled.map(async ({ name: transcript, utterances, spans, brief: written }) => {
+      const brief = (await variant.brief?.(transcript)) ?? written;
       const onClock = utterances.map((u) => ({ ...u, startMs: u.startMs + config.confirmMs, endMs: u.endMs + config.confirmMs }));
       const ideal = flags((await replay(utterances, brief, oracleJudge(spans), { config: variant.config })).stages);
       const real = await replay(utterances, brief, variant.judge({ utterances: onClock, env }), { config: variant.config });
