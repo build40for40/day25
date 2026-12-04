@@ -179,6 +179,7 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 - **Back on track** takes one on-topic check from any stage. Once the room is drifting, checks judge only the last 30 seconds, so old off-topic talk doesn't hold it back, and an unsure check counts as back on track when it leans on topic (`towardsOutcome` or `onAgenda` above 0.5, and `smallTalk` not a yes). After recovering, checks never look back past that moment. The timers start from scratch next time.
 - **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 90 second countdown always shows before the judge calls a pineapple.
 - **One soft chime.** When the room enters Drifting, as the pineapple starts to ripen, one soft chime plays, so a room that is talking and not looking at the screen still notices. It plays once per drift episode: never on the Warning, a 60 second repeat or a pineapple the room calls. Everything else is visual.
+- **The pineapple ripens in colour** from stage to stage. It is green On track, turns green and yellow in Drifting, ripens towards yellow as the Warning countdown runs (the page sets `--ripeness` from 0 to 1) and is fully ripe and lit at the Pineapple. One on-topic check brings back the green one. The colour is decoration, since the words on screen already say the stage.
 - **The count** goes up once per pineapple, not on every 60 second repeat.
 - **Unsure checks** pause the drift timers, so a muddled stretch of transcript can't light the pineapple on its own.
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultConfig } from '@day25/drift';
 import {
   agendaPreview,
   briefFromFields,
@@ -8,6 +9,7 @@ import {
   LOOKS,
   SCREENS,
   resumeLabel,
+  ripeness,
   scoreLine,
 } from './ui';
 
@@ -89,5 +91,25 @@ describe('drifting stage', () => {
     expect(SCREENS.drifting).toBe('drifting');
     expect(SCREENS.drifting).not.toBe(SCREENS.onTrack);
     expect(LOOKS[SCREENS.drifting]).toBe('ripening');
+  });
+});
+
+describe('ripeness', () => {
+  it('runs from 0 as the Warning starts to 1 as the countdown ends', () => {
+    expect(ripeness(90_000, 90_000)).toBe(0);
+    expect(ripeness(45_000, 90_000)).toBe(0.5);
+    expect(ripeness(0, 90_000)).toBe(1);
+  });
+
+  it('clamps to 0..1 and is 0 with no countdown', () => {
+    expect(ripeness(120_000, 90_000)).toBe(0);
+    expect(ripeness(-5_000, 90_000)).toBe(1);
+    expect(ripeness(null, 90_000)).toBe(0);
+    expect(ripeness(10_000, 0)).toBe(0);
+  });
+
+  it('uses the drift config for the Warning length by default', () => {
+    expect(ripeness(defaultConfig.warningMs)).toBe(0);
+    expect(ripeness(defaultConfig.warningMs / 2)).toBe(0.5);
   });
 });

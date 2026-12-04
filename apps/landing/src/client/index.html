@@ -19,9 +19,11 @@
         --go-wash: #e6f3ea;
         --warn: #b86b00;
         --warn-wash: #fbecd2;
-        --pine: #f5c518;
         --pine-wash: #fff4c2;
-        --leaf: #3f8f3a;
+        --leaf: #1f7a3a;
+        --pineapple: #f5b92e;
+        --pineapple-glow: #fbe8a6;
+        --night: #16142e;
         --danger: #b3261e;
       }
       @media (prefers-color-scheme: dark) {
@@ -36,7 +38,6 @@
           --go-wash: #14251b;
           --warn: #f0a640;
           --warn-wash: #2c2110;
-          --pine: #ffd43b;
           --pine-wash: #2e2810;
           --leaf: #6cc463;
           --danger: #ff8a80;
@@ -262,19 +263,37 @@
       .editor .row { justify-content: flex-end; }
 
       .pineapple { width: min(48vw, 220px); height: auto; overflow: visible; }
+      #screen-listening .pineapple,
       #screen-drifting .pineapple,
       #screen-warning .pineapple { width: min(30vw, 150px); }
-      .pineapple.dim { --body: var(--line); --leaves: var(--soft); --scales: var(--soft); opacity: 0.8; }
-      .pineapple.turning {
-        --body: color-mix(in srgb, var(--leaf) 60%, var(--pine));
+      /* The pineapple ripens with the stage: unripe (On track), turning (Drifting),
+         ripening (Warning, driven by --ripeness from 0 to 1) and lit (Pineapple). */
+      @property --body { syntax: "<color>"; inherits: true; initial-value: #f5b92e; }
+      .pineapple {
+        --unripe: color-mix(in srgb, var(--leaf) 75%, var(--pineapple-glow));
+        --turning: color-mix(in srgb, var(--leaf) 45%, var(--pineapple));
         --leaves: var(--leaf);
-        --scales: color-mix(in srgb, var(--leaf) 70%, #000);
+        --scales: color-mix(in srgb, var(--body) 60%, var(--night));
+        transition: --body 0.6s ease;
       }
+      .pineapple.unripe { --body: var(--unripe); }
+      .pineapple.turning { --body: var(--turning); }
+      .pineapple.ripening { --body: color-mix(in srgb, var(--pineapple) calc(var(--ripeness, 0) * 100%), var(--turning)); }
       .pineapple.lit {
-        --body: var(--pine);
-        --leaves: var(--leaf);
-        --scales: color-mix(in srgb, var(--pine) 55%, #7a4a00);
-        filter: drop-shadow(0 0 28px color-mix(in srgb, var(--pine) 80%, transparent));
+        --body: var(--pineapple);
+        filter: drop-shadow(0 0 28px color-mix(in srgb, var(--pineapple-glow) 70%, var(--pineapple)));
+      }
+      /* Each stage has its own pineapple, so start it from the colour of the stage before. */
+      @starting-style {
+        .pineapple.unripe { --body: var(--turning); }
+        .pineapple.turning { --body: var(--unripe); }
+        .pineapple.ripening { --body: var(--turning); }
+      }
+      @supports not (color: color-mix(in srgb, red calc(0.5 * 100%), blue)) {
+        .pineapple.unripe { --body: #569555; --scales: #2f5a3a; }
+        .pineapple.turning { --body: #959d33; --scales: #5b6028; }
+        .pineapple.ripening { --body: #c8ab30; --scales: #7a6a2a; }
+        .pineapple.lit { --body: #f5b92e; --scales: #9a7a2a; filter: drop-shadow(0 0 28px #f8d06a); }
       }
       .pineapple.flash { animation: flash 0.9s cubic-bezier(0.2, 1.4, 0.4, 1); }
       @keyframes flash {
@@ -314,6 +333,7 @@
 
       @media (prefers-reduced-motion: reduce) {
         .wave span, .pineapple.flash, .party { animation: none; }
+        .pineapple { transition: none; }
         .wave span { height: 50%; }
       }
     </style>
@@ -400,6 +420,7 @@
 
       <section id="screen-listening" class="screen" hidden>
         <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <svg class="pineapple unripe" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
         <p class="status">Fresh and green. Carry on.</p>
         <p id="check-trouble" class="small" hidden>I can't check for drift right now. Still listening.</p>
       </section>
@@ -413,7 +434,7 @@
       </section>
 
       <section id="screen-warning" class="screen" hidden>
-        <svg class="pineapple dim" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
+        <svg id="pineapple-ripening" class="pineapple ripening" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
         <p class="eyebrow territory">Pineapple territory</p>
         <p id="countdown" class="countdown"></p>
         <p>A pineapple is ripening. Get back on topic to stop it.</p>

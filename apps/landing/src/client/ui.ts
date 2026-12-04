@@ -1,3 +1,4 @@
+import { defaultConfig } from '@day25/drift';
 import type { Brief, EndReason, MeetingStats, Stage, View } from '@day25/drift';
 
 export type NoticeAction = 'resume' | 'reconnect';
@@ -59,6 +60,13 @@ function formatDuration(ms: number): string {
   const seconds = total % 60;
   if (minutes === 0) return `${seconds}s`;
   return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds}s`;
+}
+
+/** How ripe the pineapple is in Warning: 0 as the countdown starts, 1 as it runs out. */
+export function ripeness(countdownMs: number | null, warningMs: number = defaultConfig.warningMs): number {
+  if (countdownMs === null || !(warningMs > 0)) return 0;
+  const value = 1 - countdownMs / warningMs;
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 }
 
 export function scoreLine(pineapples: number): string {
@@ -212,6 +220,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     checkTroubleDrifting: $('check-trouble-drifting'),
     countdown: $('countdown'),
     pineapple: $('pineapple-lit'),
+    ripening: $('pineapple-ripening'),
     glance: $('glance'),
     glancePurpose: $('glance-purpose'),
     glanceOutcome: $('glance-outcome'),
@@ -406,6 +415,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         break;
       case 'warning':
         setText(el.countdown, formatCountdown(model.view.countdownMs ?? 0));
+        el.ripening.style.setProperty('--ripeness', ripeness(model.view.countdownMs).toFixed(3));
         break;
       case 'ended':
         setText(el.score, scoreLine(model.stats.pineapples));
