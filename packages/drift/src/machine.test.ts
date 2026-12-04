@@ -315,31 +315,31 @@ describe('calling drift', () => {
 });
 
 describe('grace period', () => {
-  it('warns after 45 s of drift with a 90 s countdown', () => {
+  it('warns after 45 s of drift with a 60 s countdown', () => {
     const m = drifting(10 * S);
     m.send(tick(54 * S));
     expect(m.stage).toBe('drifting');
     m.send(tick(55 * S));
     expect(m.stage).toBe('warning');
-    expect(view(m.state, 85 * S).countdownMs).toBe(60 * S);
+    expect(view(m.state, 85 * S).countdownMs).toBe(30 * S);
   });
 
-  it('lights the pineapple 90 s into the warning', () => {
+  it('lights the pineapple 60 s into the warning', () => {
     const m = drifting(10 * S);
     m.send(tick(55 * S));
-    const fx = m.send(tick(145 * S));
+    const fx = m.send(tick(115 * S));
     expect(m.stage).toBe('pineapple');
-    expect(fx).toEqual([{ type: 'showPineapple', atMs: 145 * S, repeat: false, calledByRoom: false }]);
+    expect(fx).toEqual([{ type: 'showPineapple', atMs: 115 * S, repeat: false, calledByRoom: false }]);
     expect(m.state.stats.pineapples).toBe(1);
   });
 
   it('shows the pineapple again every 60 s without counting it again', () => {
     const m = drifting(10 * S);
-    m.send(tick(55 * S), tick(145 * S));
-    const fx = m.send(tick(265 * S));
+    m.send(tick(55 * S), tick(115 * S));
+    const fx = m.send(tick(235 * S));
     expect(fx).toEqual([
-      { type: 'showPineapple', atMs: 205 * S, repeat: true, calledByRoom: false },
-      { type: 'showPineapple', atMs: 265 * S, repeat: true, calledByRoom: false },
+      { type: 'showPineapple', atMs: 175 * S, repeat: true, calledByRoom: false },
+      { type: 'showPineapple', atMs: 235 * S, repeat: true, calledByRoom: false },
     ]);
     expect(m.state.stats.pineapples).toBe(1);
   });
@@ -348,8 +348,8 @@ describe('grace period', () => {
     const m = drifting(10 * S);
     m.send(tick(300 * S));
     expect(m.stage).toBe('warning');
-    expect(view(m.state, 300 * S).countdownMs).toBe(90 * S);
-    m.send(tick(390 * S));
+    expect(view(m.state, 300 * S).countdownMs).toBe(60 * S);
+    m.send(tick(360 * S));
     expect(m.stage).toBe('pineapple');
   });
 
@@ -528,7 +528,7 @@ describe("Ben's first test", () => {
     expect(stages.map((s) => s.stage)).toEqual(['drifting', 'warning', 'pineapple']);
     const [drift, warning, pineapple] = stages;
     expect(warning!.atMs - drift!.atMs).toBe(45 * S);
-    expect(pineapple!.atMs - warning!.atMs).toBe(90 * S);
+    expect(pineapple!.atMs - warning!.atMs).toBe(60 * S);
   });
 });
 

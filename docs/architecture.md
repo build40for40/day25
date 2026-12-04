@@ -53,7 +53,7 @@ stateDiagram-v2
   Drifting --> OnTrack: a check says on topic
   Drifting --> Warning: still off topic after 45 s
   Warning --> OnTrack: an on-topic check
-  Warning --> Pineapple: still off topic after 90 s more
+  Warning --> Pineapple: still off topic after 60 s more
   Pineapple --> Pineapple: still off topic, show it again every 60 s
   Pineapple --> OnTrack: an on-topic check
   OnTrack --> Pineapple: someone says "pineapple"
@@ -173,16 +173,16 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 | Stage | Starts when | On screen |
 | --- | --- | --- |
 | **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. |
-| **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 90 seconds unless you get back on topic." |
+| **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 60 seconds unless you get back on topic." |
 | **Pineapple** | Still off topic when the countdown runs out | The pineapple lights up and says "Pineapple". It shows again every 60 seconds until the room is back on track. |
 
 - **Back on track** takes one on-topic check from any stage. Once the room is drifting, checks judge only the last 30 seconds, so old off-topic talk doesn't hold it back, and an unsure check counts as back on track when it leans on topic (`towardsOutcome` or `onAgenda` above 0.5, and `smallTalk` not a yes). After recovering, checks never look back past that moment. The timers start from scratch next time.
-- **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 90 second countdown always shows before the judge calls a pineapple.
+- **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 60 second countdown always shows before the judge calls a pineapple.
 - **No sound.** Pineapple is visual only.
 - **The count** goes up once per pineapple, not on every 60 second repeat.
 - **Unsure checks** pause the drift timers, so a muddled stretch of transcript can't light the pineapple on its own.
 
-Every number here (45 s, 90 s, 60 s, two off checks, one recovery check, 0.7, 0.5 and 0.3, the 90 s and 30 s windows, 25 words) lives in one config object in `packages/drift`, so the eval runner can sweep them.
+Every number here (45 s, 60 s, 60 s, two off checks, one recovery check, 0.7, 0.5 and 0.3, the 90 s and 30 s windows, 25 words) lives in one config object in `packages/drift`, so the eval runner can sweep them.
 
 ## When someone says "pineapple"
 
@@ -297,11 +297,10 @@ Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on T
 
 ## Still open
 
-Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
+Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, then a 60 second countdown so the pineapple lights at 1 minute 45 seconds of sustained drift (picked by replaying hand-labelled drift from 18 transcripts), per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
 
 Assumed, shout if wrong:
 
-- Pineapple territory lasts 90 seconds after the 45 free ones, so the pineapple lights at 2 minutes 15 seconds of sustained drift.
 - A spoken "pineapple" lights the pineapple as well as marking the moment.
 - Repeats every 60 seconds don't add to the count.
 - The end of meeting download is how marked transcripts become eval data.
