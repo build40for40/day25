@@ -28,6 +28,7 @@ export interface Episode {
 
 export interface ReplayResult {
   episodes: Episode[];
+  stages: { stage: Stage; atMs: number }[];
   checks: number;
   failedChecks: number;
   verdicts: Record<Verdict, number>;
@@ -74,12 +75,14 @@ export async function replay(
   let failedChecks = 0;
   const verdicts: Record<Verdict, number> = { on: 0, off: 0, unsure: 0 };
   const episodes: Episode[] = [];
+  const stages: { stage: Stage; atMs: number }[] = [];
   const checkRequests: Promise<void>[] = [];
 
   const send = (event: MachineEvent) => {
     const before = state.stage;
     const result = step(state, event, config);
     state = result.state;
+    if (state.stage !== before) stages.push({ stage: state.stage, atMs: state.stageSinceMs });
     for (const effect of result.effects) handle(effect, event.nowMs);
     if (state.stage !== before && (state.stage === 'warning' || state.stage === 'pineapple')) {
       const alreadyLogged = state.stage === 'pineapple' && episodes.at(-1)?.atMs === state.stageSinceMs;
@@ -168,6 +171,7 @@ export async function replay(
 
   return {
     episodes,
+    stages,
     checks: state.stats.checks,
     failedChecks,
     verdicts,

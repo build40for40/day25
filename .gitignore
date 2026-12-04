@@ -19,6 +19,7 @@ dist/
 # macOS
 .DS_Store
 
-# eval transcripts are real meetings, and runs write their results here
+# eval transcripts and their labels are real meetings, and runs write their results here
 evals/transcripts/
+evals/labels/
 evals/out/

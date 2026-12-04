@@ -5,6 +5,7 @@ import type { Brief, Utterance } from '@day25/drift';
 import { pickHeldOut } from './holdout';
 import { replay, type Episode, type ReplayResult } from './replay';
 import { toUtterances } from './utterances';
+import { clock } from './clock';
 
 const transcriptsDir = new URL('../transcripts/', import.meta.url);
 const outDir = new URL('../out/', import.meta.url);
@@ -13,14 +14,6 @@ const roomCalls = process.argv.includes('--room-calls');
 const env = {
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   TYPESAFE_API_KEY: process.env.TYPESAFE_API_KEY,
-};
-
-const clock = (ms: number) => {
-  const total = Math.round(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-  const s = String(total % 60).padStart(2, '0');
-  return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
 };
 
 async function briefFor(name: string, transcript: string): Promise<Brief> {
