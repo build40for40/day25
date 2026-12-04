@@ -30,7 +30,7 @@ flowchart LR
   judge[("TypeSafe Jev")]
 
   machine -- "start" --> session
-  session -- "STT token + meeting ticket" --> machine
+  session -- "STT token" --> machine
   stt_ws <-- "audio up, words down" --> stt
   machine -- "briefing transcript" --> brief --> claude
   machine -- "brief + last 90 s" --> check --> judge
@@ -63,7 +63,7 @@ stateDiagram-v2
   OnTrack --> Ended: Stop, time cap or idle
 ```
 
-Stop, the 90 minute cap and the idle stop end the meeting from any state. The diagram shows only two of those arrows to stay readable.
+Stop, the 30 minute cap and the idle stop end the meeting from any state. The diagram shows only two of those arrows to stay readable.
 
 The machine lives in `packages/drift` as plain TypeScript with no browser or network code, so the page, the unit tests and the eval runner all drive the same thing. It takes events (`utterance`, `briefResult`, `checkResult`, `tick`, `click`) and returns the new state plus any side effects to run (`requestBrief`, `requestCheck`, `markPineapple`). Spotting a spoken "pineapple" is a word match on each `utterance`, inside the machine.
 
@@ -121,7 +121,7 @@ If nothing is ready after 5 minutes, Pineapple stays in chaos mode and shows a n
 - **Cadence:** check at the end of a turn once 25 new words have arrived, or every 20 seconds during a long monologue. One check in flight at a time.
 - **No speech, no checks.** Silence isn't drift and shouldn't cost money.
 
-That works out at roughly 3 checks a minute in a busy meeting, about 200 an hour.
+That works out at roughly 3 checks a minute in a busy meeting, about 90 in a 30 minute meeting.
 
 ## The drift judge
 
@@ -200,13 +200,13 @@ The landing Worker grows a script alongside its static assets, with `assets.run_
 
 | Route | Does |
 | --- | --- |
-| `POST /day25/api/session` | Returns a single-use AssemblyAI temporary token with `max_session_duration_seconds` set to 5400, and a meeting ticket: an HMAC-signed `{ meetingId, startedAt, exp }` with `exp` 90 minutes out. |
-| `POST /day25/api/brief` | `{ ticket, transcript }` → brief JSON from Claude. |
-| `POST /day25/api/check` | `{ ticket, brief, recent }` → the four judgments and the off, on or unsure verdict. |
+| `POST /day25/api/session` | Returns a single-use AssemblyAI temporary token with `max_session_duration_seconds` set to 1800, and the WebSocket URL. |
+| `POST /day25/api/brief` | `{ transcript }` → brief JSON from Claude. |
+| `POST /day25/api/check` | `{ brief, recent }` → the four judgments. The page turns them into on, off or unsure with the truth table in `packages/drift`. |
 
-Every route refuses an expired ticket, and a rate limiting binding caps requests per IP so nobody can script `/session` and drain the AssemblyAI credit.
+The routes are open, with no tickets or login. If someone scripts `/brief` for free Claude, we've decided we don't mind. A rate limiting binding caps `/session` per IP so nobody can drain the AssemblyAI credit, and every route caps its request body size.
 
-Secrets: `ANTHROPIC_API_KEY` and `TYPESAFE_API_KEY` are already org secrets. `ASSEMBLYAI_API_KEY` and the ticket signing key (`TICKET_SECRET`) are new repo secrets.
+Secrets: `ANTHROPIC_API_KEY`, `TYPESAFE_API_KEY` and `ASSEMBLYAI_API_KEY` are all org secrets, passed to the Worker on deploy.
 
 The Worker keeps no state at all.
 
@@ -220,18 +220,18 @@ The Worker keeps no state at all.
 
 ## Safety limits
 
-- **Time cap:** 90 minutes, enforced by the page and by the ticket expiry on the Worker.
+- **Time cap:** 30 minutes, enforced by the page and by AssemblyAI's `max_session_duration_seconds` on the token.
 - **Idle stop:** no speech for 10 minutes ends the meeting, since people will leave it on.
-- **Check cap:** at most 400 checks per meeting.
+- **Check cap:** at most 150 checks per meeting.
 - **Budget:** the credit we put into AssemblyAI is the budget. When it runs out, `/session` fails and the page says so. TypeSafe and Claude cost pennies a meeting next to it.
 
 ## Speech-to-text provider
 
 Researched on 4 December 2026 from the vendors' live docs and pricing pages. Accuracy figures are the vendors' own unless marked independent.
 
-**Pick: AssemblyAI STT-3.7-Realtime** (released 18 November 2026), at $0.30 an hour, so about 45p for a 90 minute meeting.
+**Pick: AssemblyAI STT-3.7-Realtime** (released 18 November 2026), at $0.30 an hour, so about 15p for a 30 minute meeting.
 
-- It does the three things this design leans on: turn events (the signal the brief detection and the drift cadence key off), a temporary browser token with `max_session_duration_seconds` so the 90 minute cap is enforced on their side and a forgotten tab stops itself, and zero retention for streaming audio.
+- It does the three things this design leans on: turn events (the signal the brief detection and the drift cadence key off), a temporary browser token with `max_session_duration_seconds` so the 30 minute cap is enforced on their side and a forgotten tab stops itself, and zero retention for streaming audio.
 - Accuracy is near the top of the only independent streaming benchmark (Artificial Analysis, June 2026: 4.46% on first partials for its previous model). That benchmark has no far-field meeting audio, so our own recording is the real test.
 - Zero retention needs a paid plan with training switched off. Add a card and switch it off in Data Controls before anyone uses it for real.
 - Speaker labels stay off. We only need the words.
@@ -293,7 +293,7 @@ Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on T
 
 ## Still open
 
-Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, per-meeting stats with nothing stored, the AssemblyAI credit as the budget, and transcripts can go to TypeSafe and Anthropic.
+Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
 
 Assumed, shout if wrong:
 
@@ -310,4 +310,4 @@ Only answered by building and testing:
 - Whether AssemblyAI reliably hears the word "pineapple" across a room.
 - Whether the mic survives on iPad Safari when the screen dims or the tab goes into the background.
 
-Admin: AssemblyAI credit with training switched off, a TypeSafe rate limit that covers a few meetings at once, and `ASSEMBLYAI_API_KEY` and `TICKET_SECRET` as repo secrets.
+Admin: AssemblyAI credit with training switched off, a TypeSafe rate limit that covers a few meetings at once, and nothing else: all three keys are org secrets.
