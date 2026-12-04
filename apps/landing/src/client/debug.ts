@@ -100,6 +100,8 @@ const ERROR_TEXT: Record<ListeningErrorKind, string> = {
   connection: 'Lost the connection to the transcriber.',
 };
 
+const FAKE_SPEAKERS = ['A', 'B', 'A', 'C'];
+
 /** Stands in for the mic and AssemblyAI: `say` types a line out as live words, then finalises it. */
 export function createFakeFeed(clock: { now(): number; speed(): number }): FakeFeed {
   let options: FeedOptions | null = null;
@@ -108,6 +110,7 @@ export function createFakeFeed(clock: { now(): number; speed(): number }): FakeF
   let failNextStart: ListeningErrorKind | null = null;
   const queue: string[] = [];
   let speaking = false;
+  let lines = 0;
 
   const setState = (next: ListeningState) => {
     state = next;
@@ -134,7 +137,7 @@ export function createFakeFeed(clock: { now(): number; speed(): number }): FakeF
         setTimeout(next, perWordMs());
         return;
       }
-      options.onUtterance({ text, startMs, endMs: clock.now() - startAt });
+      options.onUtterance({ text, startMs, endMs: clock.now() - startAt }, FAKE_SPEAKERS[lines++ % FAKE_SPEAKERS.length] ?? null);
       options.onInterim?.('');
       speaking = false;
       speakNext();

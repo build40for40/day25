@@ -21,6 +21,8 @@ import {
   mountUi,
   type Notice,
   type NoticeAction,
+  type SaidLine,
+  TELEPROMPTER_LINES,
 } from './ui';
 
 const TICK_MS = 250;
@@ -79,6 +81,7 @@ export function startApp(root: HTMLElement): void {
   let machine: MachineState = initialState();
   let meeting: Meeting | null = null;
   let interim = '';
+  let said: SaidLine[] = [];
   let busy: string | null = null;
   let notice: Notice | null = null;
   let pastePending = false;
@@ -132,6 +135,7 @@ export function startApp(root: HTMLElement): void {
       brief: machine.brief,
       heard: machine.briefing.map((u) => u.text),
       interim,
+      said,
       busy,
       lockPending: machine.lockRequested,
       pastePending,
@@ -230,9 +234,10 @@ export function startApp(root: HTMLElement): void {
   function listeningOptions(m: Meeting, offsetMs: number): FeedOptions {
     return {
       offsetMs,
-      onUtterance: (utterance) => {
+      onUtterance: (utterance, speaker) => {
         if (meeting !== m || machine.stage === 'idle') return;
         interim = '';
+        said = [...said, { text: utterance.text, speaker }].slice(-TELEPROMPTER_LINES);
         const now = clock.now();
         dispatch({ type: 'utterance', utterance, nowMs: now });
       },
@@ -369,6 +374,7 @@ export function startApp(root: HTMLElement): void {
     clearInterval(tick);
     autoplay(null);
     interim = '';
+    said = [];
     busy = null;
     notice = null;
     pastePending = false;

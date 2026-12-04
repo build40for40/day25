@@ -10,6 +10,8 @@ import {
   SCREENS,
   resumeLabel,
   ripeness,
+  teleprompter,
+  voiceSlot,
   scoreLine,
 } from './ui';
 
@@ -111,5 +113,27 @@ describe('ripeness', () => {
   it('uses the drift config for the Warning length by default', () => {
     expect(ripeness(defaultConfig.warningMs)).toBe(0);
     expect(ripeness(defaultConfig.warningMs / 2)).toBe(0.5);
+  });
+});
+
+describe('teleprompter', () => {
+  const said = ['one', 'two', 'three'].map((text, i) => ({ text, speaker: i % 2 ? 'B' : 'A' }));
+
+  it('keeps the newest lines and puts the live words last, with no speaker yet', () => {
+    expect(teleprompter(said, 'four so far')).toEqual([
+      { text: 'two', speaker: 'B', live: false },
+      { text: 'three', speaker: 'A', live: false },
+      { text: 'four so far', speaker: null, live: true },
+    ]);
+  });
+
+  it('shows only finished lines between turns', () => {
+    expect(teleprompter(said, '').map((line) => line.text)).toEqual(['one', 'two', 'three']);
+  });
+});
+
+describe('voiceSlot', () => {
+  it('gives each speaker letter its own colour, wrapping after five', () => {
+    expect(['A', 'B', 'E', 'F'].map((s) => voiceSlot(s))).toEqual([0, 1, 4, 0]);
   });
 });

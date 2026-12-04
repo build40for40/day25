@@ -2,7 +2,7 @@
 
 A proposal for Day 25, written on Friday 4 December 2026 before any code. It follows the MVP in `AGENTS.md`: a web app that runs in any modern browser (a laptop or an iPad on the table), no database, no login, transcripts never stored. Nothing is native and nothing runs AI on the device.
 
-Pineapple only cares what is being said, not who said it, so there's no speaker detection and no attendee list anywhere in this design.
+Drift only depends on what is being said, not who said it, so the drift check never sees speakers and there's no attendee list. AssemblyAI's speaker labels (A, B, C) are on for one thing only: the last few lines of transcript shown under the waveform, so the room can see it's hearing them and who's talking.
 
 ## The short version
 
@@ -234,12 +234,12 @@ The Worker keeps no state at all.
 
 Researched on 4 December 2026 from the vendors' live docs and pricing pages. Accuracy figures are the vendors' own unless marked independent.
 
-**Pick: AssemblyAI STT-3.7-Realtime** (released 18 November 2026), at $0.30 an hour, so about 15p for a 30 minute meeting.
+**Pick: AssemblyAI STT-3.7-Realtime** (released 18 November 2026), at $0.30 an hour plus $0.12 for speaker labels, so about 21p for a 30 minute meeting.
 
 - It does the three things this design leans on: turn events (the signal the brief detection and the drift cadence key off), a temporary browser token with `max_session_duration_seconds` so the 30 minute cap is enforced on their side and a forgotten tab stops itself, and zero retention for streaming audio.
 - Accuracy is near the top of the only independent streaming benchmark (Artificial Analysis, June 2026: 4.46% on first partials for its previous model). That benchmark has no far-field meeting audio, so our own recording is the real test.
 - Zero retention needs a paid plan with training switched off. Add a card and switch it off in Data Controls before anyone uses it for real.
-- Speaker labels stay off. We only need the words.
+- Speaker labels are on (`speaker_labels=true`, in beta) for the on-screen transcript only. A turn's label is final when the turn ends, and turns under about a second come back `PENDING`, which shows with no label. The first turn or two of a meeting can get the wrong label, and two people talking over each other count as one. With labels on, AssemblyAI ends turns after 640 to 768 ms of silence.
 
 **Fallback: Soniox stt-rt-v6**, at $0.12 an hour, with the best privacy defaults (real-time audio never stored or trained on) and the same kind of capped temporary key. Its accuracy is the risk (an older model scored 11.9% on the same benchmark), so A/B it against AssemblyAI on one recorded meeting.
 

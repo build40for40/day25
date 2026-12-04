@@ -9,6 +9,7 @@ export function buildSttUrl(base: string, { token, sampleRate }: { token: string
   const params = url.searchParams;
   if (!params.has('speech_model')) params.set('speech_model', SPEECH_MODEL);
   if (!params.has('keyterms_prompt')) params.set('keyterms_prompt', JSON.stringify(KEYTERMS));
+  if (!params.has('speaker_labels')) params.set('speaker_labels', 'true');
   params.set('encoding', 'pcm_s16le');
   params.set('sample_rate', String(sampleRate));
   params.set('token', token);
@@ -18,7 +19,7 @@ export function buildSttUrl(base: string, { token, sampleRate }: { token: string
 export type SttEvent =
   | { type: 'begin'; sessionId: string; expiresAt: number }
   | { type: 'partial'; turn: number; text: string }
-  | { type: 'turn'; turn: number; utterance: Utterance }
+  | { type: 'turn'; turn: number; utterance: Utterance; speaker: string | null }
   | { type: 'error'; code: number; message: string }
   | { type: 'terminated' };
 
@@ -36,6 +37,7 @@ interface RawMessage {
   end_of_turn?: boolean;
   transcript?: string;
   utterance?: string;
+  speaker_label?: string;
   words?: RawWord[];
   error_code?: number;
   error?: string;
@@ -60,7 +62,9 @@ export function parseSttMessage(data: string): SttEvent | null {
         if (!text) return null;
         const startMs = words[0]?.start ?? 0;
         const endMs = words.at(-1)?.end ?? startMs;
-        return { type: 'turn', turn, utterance: { text, startMs, endMs } };
+        const label = message.speaker_label;
+        const speaker = label && label !== 'PENDING' ? label : null;
+        return { type: 'turn', turn, utterance: { text, startMs, endMs }, speaker };
       }
       const text = message.transcript || words.map((word) => word.text).join(' ');
       return { type: 'partial', turn, text: text.trim() };
@@ -86,7 +90,8 @@ export class SttError extends Error {
 
 export interface SttHandlers {
   onPartial(text: string): void;
-  onUtterance(utterance: Utterance): void;
+  /** `speaker` is AssemblyAI's label ("A", "B"), or null when it couldn't tell. */
+  onUtterance(utterance: Utterance, speaker: string | null): void;
   /** Called once when the socket closes. `error` is null only after `close()`. */
   onClose(error: SttError | null): void;
 }
@@ -154,7 +159,7 @@ export function connectStt(url: string, handlers: SttHandlers): Promise<SttConne
         case 'turn':
           if (parsed.turn <= lastTurn) break;
           lastTurn = parsed.turn;
-          handlers.onUtterance(parsed.utterance);
+          handlers.onUtterance(parsed.utterance, parsed.speaker);
           break;
         case 'error':
           lastError = new SttError(parsed.code, parsed.message);

@@ -42,7 +42,8 @@ export interface ListeningOptions {
    * Called only once the mic is granted, so no billed session opens while the browser is still asking.
    */
   connect(): Promise<{ token: string; wsUrl?: string }>;
-  onUtterance(utterance: Utterance): void;
+  /** `speaker` is a label like "A", only for showing who spoke. Null when unknown. */
+  onUtterance(utterance: Utterance, speaker: string | null): void;
   /** Live words for the turn in progress, and '' once that turn becomes an utterance. */
   onInterim?(text: string): void;
   onError?(error: ListeningError): void;
@@ -305,12 +306,15 @@ export async function startListening(options: ListeningOptions): Promise<Listeni
     const sttUrl = buildSttUrl(wsUrl ?? STT_URL, { token, sampleRate: outRate });
     stt = await connectStt(sttUrl, {
       onPartial: (text) => options.onInterim?.(text),
-      onUtterance: (utterance) => {
-        options.onUtterance({
-          text: utterance.text,
-          startMs: Math.round(meetingMs(utterance.startMs)),
-          endMs: Math.round(meetingMs(utterance.endMs)),
-        });
+      onUtterance: (utterance, speaker) => {
+        options.onUtterance(
+          {
+            text: utterance.text,
+            startMs: Math.round(meetingMs(utterance.startMs)),
+            endMs: Math.round(meetingMs(utterance.endMs)),
+          },
+          speaker,
+        );
         options.onInterim?.('');
       },
       onClose: (error) => {

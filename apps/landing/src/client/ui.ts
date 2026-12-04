@@ -8,12 +8,19 @@ export interface Notice {
   action?: NoticeAction;
 }
 
+export interface SaidLine {
+  text: string;
+  speaker: string | null;
+}
+
 export interface Model {
   stage: Stage;
   view: View;
   brief: Brief | null;
   heard: string[];
   interim: string;
+  /** The last few finished turns, oldest first, for the teleprompter. */
+  said: SaidLine[];
   busy: string | null;
   lockPending: boolean;
   pastePending: boolean;
@@ -67,6 +74,27 @@ export function ripeness(countdownMs: number | null, warningMs: number = default
   if (countdownMs === null || !(warningMs > 0)) return 0;
   const value = 1 - countdownMs / warningMs;
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+}
+
+export const TELEPROMPTER_LINES = 3;
+
+export interface TeleprompterLine {
+  text: string;
+  speaker: string | null;
+  live: boolean;
+}
+
+/** The newest few lines to show under the waveform, with the turn in progress last. */
+export function teleprompter(said: readonly SaidLine[], interim: string, max = TELEPROMPTER_LINES): TeleprompterLine[] {
+  const lines: TeleprompterLine[] = said.map((line) => ({ ...line, live: false }));
+  if (interim) lines.push({ text: interim, speaker: null, live: true });
+  return lines.slice(-max);
+}
+
+/** A stable colour slot per speaker label: A is 0, B is 1, and so on, wrapping at `slots`. */
+export function voiceSlot(speaker: string, slots = 5): number {
+  const code = speaker.toUpperCase().charCodeAt(0) - 65;
+  return Number.isFinite(code) && code >= 0 ? code % slots : 0;
 }
 
 export function scoreLine(pineapples: number): string {
@@ -242,12 +270,15 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     statLength: $('stat-length'),
     again: $<HTMLButtonElement>('again'),
     footer: $('footer'),
+    saidListening: $('said-listening'),
+    saidDrifting: $('said-drifting'),
   };
 
   const noticeLabelText = noticeLabels(doc);
   let noticeAction: NoticeAction | undefined;
   let currentScreen: Screen | null = null;
   let wordsKey = '';
+  let saidKey = '';
   let timerHtml = '';
   let agendaKey = '';
   let latest: Model | null = null;
@@ -350,6 +381,34 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     el.words.scrollTop = el.words.scrollHeight;
   }
 
+  function renderSaid(target: HTMLElement, model: Model): void {
+    const lines = teleprompter(model.said, model.interim);
+    const key = lines.map((line) => `${line.speaker}:${line.text}`).join('\n');
+    if (key === saidKey) return;
+    saidKey = key;
+    const ps = lines.map((line) => {
+      const p = doc.createElement('p');
+      if (line.live) p.className = 'live';
+      if (line.speaker) {
+        const who = doc.createElement('span');
+        who.className = 'who';
+        who.dataset.voice = String(voiceSlot(line.speaker));
+        who.textContent = line.speaker;
+        who.title = `Speaker ${line.speaker}`;
+        p.append(who);
+      }
+      p.append(line.text);
+      return p;
+    });
+    if (ps.length === 0) {
+      const p = doc.createElement('p');
+      p.className = 'placeholder';
+      p.textContent = 'Words show up here as I hear them.';
+      ps.push(p);
+    }
+    target.replaceChildren(...ps);
+  }
+
   function render(model: Model): void {
     latest = model;
     const screen = SCREENS[model.stage];
@@ -363,6 +422,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         el.scoreNum.classList.toggle('party', model.stats.pineapples === 0);
       }
       currentScreen = screen;
+      saidKey = '\u0000';
     }
 
     const inMeeting = screen !== 'idle' && screen !== 'ended';
@@ -414,9 +474,11 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
       }
       case 'listening':
         show(el.checkTrouble, model.checkTrouble);
+        renderSaid(el.saidListening, model);
         break;
       case 'drifting':
         show(el.checkTroubleDrifting, model.checkTrouble);
+        renderSaid(el.saidDrifting, model);
         break;
       case 'warning':
         setText(el.countdown, formatCountdown(model.view.countdownMs ?? 0));
