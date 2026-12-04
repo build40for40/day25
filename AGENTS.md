@@ -8,7 +8,7 @@ Pineapple is Day 25 of 40 for 40, built live on Twitch on Friday 4 December 2026
 
 Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
-**Brand:** read `brand/brand.json` before building any UI or writing anything users will see. Use the names in `brand/tokens.css` (`--bg`, `--ink`, `--glow`, `--font-display`) instead of raw hex codes, so the branded look can replace the plain UI without layout changes. The direction is "Painted Pop", draft one. The PINEAPPLE wordmark moves: see `motion.wordmarkPour` in `brand/brand.json` and `brand/motion.css`. It is a base standard to play with, not a rule.
+**Brand:** read `brand/brand.json` before building any UI or writing anything users will see. Use the names in `brand/tokens.css` (`--bg`, `--ink`, `--glow`, `--font-display`) instead of raw hex codes, so the branded look can replace the plain UI without layout changes. The direction is "Painted Pop", draft one. The PINEAPPLE wordmark moves: see `motion.wordmarkPour` in `brand/brand.json` and `brand/motion.css`. It is a base standard to play with, not a rule. The page (`apps/landing/src/client/index.html`) links `brand/tokens.css` and `brand/motion.css` straight from `brand/`, so a change there reaches the app on the next build. The app shows the cut-out renders in `apps/landing/public/brand/`.
 
 ## Layout
 
