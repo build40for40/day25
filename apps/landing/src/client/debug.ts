@@ -81,7 +81,7 @@ export function fakeJudgments(recent: Utterance[]): Judgments {
   }
 }
 
-export type FeedOptions = Omit<ListeningOptions, 'token' | 'wsUrl'>;
+export type FeedOptions = Omit<ListeningOptions, 'connect'>;
 
 export interface FakeFeed {
   listen(options: FeedOptions): Promise<Listening>;

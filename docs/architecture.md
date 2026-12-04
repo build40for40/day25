@@ -222,7 +222,7 @@ The Worker keeps no state at all.
 
 - **Time cap:** 30 minutes, enforced by the page and by AssemblyAI's `max_session_duration_seconds` on the token.
 - **Idle stop:** no speech for 10 minutes ends the meeting, since people will leave it on.
-- **Check cap:** at most 150 checks per meeting.
+- **Check cap:** at most 250 checks per meeting.
 - **Budget:** the credit we put into AssemblyAI is the budget. When it runs out, `/session` fails and the page says so. TypeSafe and Claude cost pennies a meeting next to it.
 
 ## Speech-to-text provider

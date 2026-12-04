@@ -263,8 +263,13 @@ export function startApp(root: HTMLElement): void {
   async function listen(m: Meeting, offsetMs: number): Promise<Listening> {
     const options = listeningOptions(m, offsetMs);
     if (feed) return feed.listen(options);
-    const session = await startSession(m.controller.signal);
-    return startListening({ ...options, token: session.token, wsUrl: session.websocketUrl });
+    return startListening({
+      ...options,
+      connect: async () => {
+        const session = await startSession(m.controller.signal);
+        return { token: session.token, wsUrl: session.websocketUrl };
+      },
+    });
   }
 
   async function start(): Promise<void> {

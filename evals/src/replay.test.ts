@@ -24,9 +24,16 @@ describe('replay', () => {
     expect(result.episodes).toEqual([]);
   });
 
-  it('counts a spoken pineapple as called by the room', async () => {
+  it('ignores a spoken pineapple by default', async () => {
     const utterances = [...talk(4), { text: 'pineapple', startMs: 20_000, endMs: 21_000 }];
     const result = await replay(utterances, brief, async () => ON);
+    expect(result.episodes).toEqual([]);
+    expect(result.calledByRoom).toBe(0);
+  });
+
+  it('counts a spoken pineapple as called by the room when room calls are on', async () => {
+    const utterances = [...talk(4), { text: 'pineapple', startMs: 20_000, endMs: 21_000 }];
+    const result = await replay(utterances, brief, async () => ON, { config: { roomCalls: true } });
     expect(result.episodes).toMatchObject([{ kind: 'pineapple', calledByRoom: true }]);
     expect(result.calledByRoom).toBe(1);
   });
