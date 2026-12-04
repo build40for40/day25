@@ -5,6 +5,7 @@ export type SessionRequest = Record<string, never>;
 export interface SessionResponse {
   token: string;
   maxSessionSeconds: number;
+  websocketUrl: string;
 }
 
 export interface BriefRequest {
