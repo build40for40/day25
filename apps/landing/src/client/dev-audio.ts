@@ -1,4 +1,3 @@
-import type { SessionResponse } from '../api-types';
 import { startSession } from './api';
 import { type Listening, ListeningError, primeAudio, startListening } from './audio';
 
@@ -26,7 +25,7 @@ function showError(err: unknown) {
 async function session(): Promise<{ token: string; wsUrl?: string }> {
   const token = new URLSearchParams(location.hash.slice(1)).get('token');
   if (token) return { token };
-  const response = (await startSession()) as SessionResponse & { websocketUrl?: string };
+  const response = await startSession();
   return { token: response.token, wsUrl: response.websocketUrl };
 }
 
