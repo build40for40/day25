@@ -97,6 +97,7 @@ export function startApp(root: HTMLElement): void {
     lockIn: () => dispatch({ type: 'click', button: 'lockIn', nowMs: clock.now() }),
     paste: (text) => void paste(text),
     edit: () => dispatch({ type: 'click', button: 'edit', nowMs: clock.now() }),
+    updateBrief: (brief) => dispatch({ type: 'click', button: 'updateBrief', brief, nowMs: clock.now() }),
     go: () => dispatch({ type: 'click', button: 'go', nowMs: clock.now() }),
     stop: () => dispatch({ type: 'click', button: 'stop', nowMs: clock.now() }),
     notice: (action) => void onNotice(action),

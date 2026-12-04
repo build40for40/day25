@@ -29,6 +29,7 @@ export interface Handlers {
   lockIn(): void;
   paste(text: string): void;
   edit(): void;
+  updateBrief(brief: Brief): void;
   go(): void;
   stop(): void;
   notice(action: NoticeAction): void;
@@ -108,6 +109,44 @@ export function briefFromText(text: string): Brief {
     context: '',
     agenda: [],
   };
+}
+
+export interface BriefFields {
+  purpose: string;
+  outcome: string;
+  context: string;
+  agenda: string;
+}
+
+/** Null until both purpose and outcome have something in them. */
+export function briefFromFields(fields: BriefFields): Brief | null {
+  const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const purpose = tidy(fields.purpose);
+  const outcome = tidy(fields.outcome);
+  if (!purpose || !outcome) return null;
+  return {
+    purpose,
+    outcome,
+    context: tidy(fields.context),
+    agenda: fields.agenda
+      .split('\n')
+      .map((item) => tidy(item.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '')))
+      .filter(Boolean),
+  };
+}
+
+export function fieldsFromBrief(brief: Brief): BriefFields {
+  return { purpose: brief.purpose, outcome: brief.outcome, context: brief.context, agenda: brief.agenda.join('\n') };
+}
+
+export interface AgendaPreview {
+  items: string[];
+  more: number;
+}
+
+export function agendaPreview(agenda: readonly string[], max = 4): AgendaPreview {
+  if (agenda.length <= max) return { items: [...agenda], more: 0 };
+  return { items: agenda.slice(0, max - 1), more: agenda.length - (max - 1) };
 }
 
 const LONDON = new Intl.DateTimeFormat('en-GB', {
@@ -238,12 +277,21 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     edit: $<HTMLButtonElement>('edit'),
     go: $<HTMLButtonElement>('go'),
     confirmLeft: $('confirm-left'),
-    goalLine: $('goal-line'),
     checkTrouble: $('check-trouble'),
     countdown: $('countdown'),
-    warningGoal: $('warning-goal'),
     pineapple: $('pineapple-lit'),
-    pineappleGoal: $('pineapple-goal'),
+    glance: $('glance'),
+    glancePurpose: $('glance-purpose'),
+    glanceOutcome: $('glance-outcome'),
+    glanceAgenda: $('glance-agenda'),
+    editBrief: $<HTMLButtonElement>('edit-brief'),
+    editor: $<HTMLDialogElement>('brief-editor'),
+    briefForm: $<HTMLFormElement>('brief-form'),
+    editPurpose: $<HTMLTextAreaElement>('edit-purpose'),
+    editOutcome: $<HTMLTextAreaElement>('edit-outcome'),
+    editContext: $<HTMLTextAreaElement>('edit-context'),
+    editAgenda: $<HTMLTextAreaElement>('edit-agenda'),
+    editCancel: $<HTMLButtonElement>('edit-cancel'),
     score: $('score'),
     endReason: $('end-reason'),
     statPineapples: $('stat-pineapples'),
@@ -259,6 +307,8 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
   let currentScreen: Screen | null = null;
   let wordsKey = '';
   let timerHtml = '';
+  let agendaKey = '';
+  let latest: Model | null = null;
 
   el.start.addEventListener('click', () => handlers.start());
   el.stop.addEventListener('click', () => handlers.stop());
@@ -275,6 +325,63 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     const text = el.paste.value.trim();
     if (text) handlers.paste(text);
   });
+  el.editBrief.addEventListener('click', openEditor);
+  el.editCancel.addEventListener('click', () => el.editor.close());
+  el.briefForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const brief = briefFromFields({
+      purpose: el.editPurpose.value,
+      outcome: el.editOutcome.value,
+      context: el.editContext.value,
+      agenda: el.editAgenda.value,
+    });
+    if (!brief) return;
+    el.editor.close();
+    handlers.updateBrief(brief);
+  });
+
+  function openEditor(): void {
+    const brief = latest?.brief;
+    if (!brief || el.editor.open) return;
+    const fields = fieldsFromBrief(brief);
+    el.editPurpose.value = fields.purpose;
+    el.editOutcome.value = fields.outcome;
+    el.editContext.value = fields.context;
+    el.editAgenda.value = fields.agenda;
+    el.editor.showModal();
+  }
+
+  function renderGlance(screen: Screen, brief: Brief | null): void {
+    const visible = brief !== null && (screen === 'listening' || screen === 'warning' || screen === 'pineapple');
+    show(el.glance, visible);
+    if (!visible) {
+      if (el.editor.open) el.editor.close();
+      return;
+    }
+    setText(el.glancePurpose, upperFirst(brief.purpose));
+    setText(el.glanceOutcome, upperFirst(brief.outcome));
+    el.glancePurpose.title = brief.purpose;
+    el.glanceOutcome.title = brief.outcome;
+
+    const key = brief.agenda.join('\n');
+    show(el.glanceAgenda, brief.agenda.length > 0);
+    if (key === agendaKey) return;
+    agendaKey = key;
+    const { items, more } = agendaPreview(brief.agenda);
+    const lis = items.map((text) => {
+      const li = doc.createElement('li');
+      li.textContent = text;
+      li.title = text;
+      return li;
+    });
+    if (more > 0) {
+      const li = doc.createElement('li');
+      li.className = 'more';
+      li.textContent = `+${more} more`;
+      lis.push(li);
+    }
+    el.glanceAgenda.replaceChildren(...lis);
+  }
 
   function renderWords(model: Model): void {
     const recent = model.heard.slice(-12);
@@ -303,6 +410,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
   }
 
   function render(model: Model): void {
+    latest = model;
     const screen = SCREENS[model.stage];
     if (screen !== currentScreen) {
       for (const [name, section] of Object.entries(screens)) show(section, name === screen);
@@ -328,7 +436,7 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
     show(el.noticeAction, noticeAction !== undefined);
     if (noticeAction) setText(el.noticeAction, NOTICE_LABELS[noticeAction]);
 
-    const goal = model.brief ? `Here to ${lowerFirst(model.brief.purpose)}` : '';
+    renderGlance(screen, model.brief);
 
     switch (screen) {
       case 'idle':
@@ -356,19 +464,14 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
         setText(el.agenda, agenda.join(' · '));
         const left = Math.ceil((model.view.confirmLeftMs ?? 0) / 1000);
         setText(el.go, `Go (${left})`);
-        setText(el.confirmLeft, `Starting in ${left}s. Edit if I got it wrong.`);
+        setText(el.confirmLeft, `Starting by myself in ${left}s. Fix it now, or any time with Edit brief.`);
         break;
       }
       case 'listening':
-        setText(el.goalLine, goal);
         show(el.checkTrouble, model.checkTrouble);
         break;
       case 'warning':
         setText(el.countdown, formatCountdown(model.view.countdownMs ?? 0));
-        setText(el.warningGoal, goal);
-        break;
-      case 'pineapple':
-        setText(el.pineappleGoal, model.brief ? `Back to it: ${lowerFirst(model.brief.purpose)}` : '');
         break;
       case 'ended':
         setText(el.score, scoreLine(model.stats.pineapples));
@@ -389,8 +492,4 @@ export function mountUi(doc: Document, handlers: Handlers): Ui {
 
 function upperFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
 }
