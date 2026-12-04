@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countWords, recentWindow, saysLetsGo, saysPineapple, type Heard } from './words';
+import { callsPineapple, countWords, recentWindow, saysLetsGo, type Heard } from './words';
 
 function heard(text: string, heardAtMs: number): Heard {
   return { utterance: { text, startMs: heardAtMs - 1000, endMs: heardAtMs }, heardAtMs };
@@ -12,14 +12,27 @@ describe('countWords', () => {
   });
 });
 
-describe('saysPineapple', () => {
-  it('matches the word in any case', () => {
-    expect(saysPineapple('Okay, PINEAPPLE.')).toBe(true);
-    expect(saysPineapple('two pineapples')).toBe(true);
+describe('callsPineapple', () => {
+  it.each([
+    'Pineapple!',
+    'Okay, PINEAPPLE.',
+    'pineapple pineapple',
+    'Pineapples, guys!',
+    'Come on, pineapple.',
+    'Okay, pineapple. Can we get back to the names please?',
+  ])('calls drift on %s', (text) => {
+    expect(callsPineapple(text, 4)).toBe(true);
   });
 
-  it('ignores it inside another word', () => {
-    expect(saysPineapple('pineapplejuice')).toBe(false);
+  it.each([
+    "Let's see if Pineapple notices we're talking about football.",
+    'Pineapple is the app we are building',
+    'Is pineapple listening?',
+    "Pineapple, let's go.",
+    'pineapplejuice',
+    'okay so yeah right pineapple',
+  ])('ignores %s', (text) => {
+    expect(callsPineapple(text, 4)).toBe(false);
   });
 });
 

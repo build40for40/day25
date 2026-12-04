@@ -22,3 +22,13 @@ export function verdictFor(judgments: Judgments, config: Thresholds = defaultCon
   if ((towards === 'yes' || agenda === 'yes') && smallTalk === 'no') return 'on';
   return 'unsure';
 }
+
+export function backOnTrack(
+  judgments: Judgments,
+  verdict: Verdict,
+  config: Pick<DriftConfig, 'yesAbove' | 'noBelow' | 'recoverLeanAbove'> = defaultConfig,
+): boolean {
+  if (verdict !== 'unsure') return verdict === 'on';
+  const towards = Math.max(judgments.towardsOutcome, judgments.onAgenda ?? 0);
+  return towards > config.recoverLeanAbove && answer(judgments.smallTalk, config) !== 'yes';
+}
