@@ -1,0 +1,226 @@
+{
+  "version": "0.1",
+  "status": "Draft one, started 4 December 2026. Colours and fonts come from the Pineapple Object page the Brand Director picked. The pineapple render itself is still being made separately.",
+
+  "name": {
+    "app": "Pineapple",
+    "direction": "Painted Pop"
+  },
+
+  "frame": {
+    "who": "Agencies (branding, advertising and creative studios) and their clients. The person who sets up the meeting briefs Pineapple and controls it.",
+    "what": "Pineapple, a meeting wrangler. You brief it on the meeting's purpose and desired outcome, it listens, and it lights up a pineapple when the room drifts off topic or gets lost in chitchat. After the meeting it shows the pineapple count.",
+    "where": "In person, on an iPhone or iPad flat on the table, as a web app. One day, a real pineapple speaker you can buy.",
+    "when": "During the meeting, after a quick brief at the start. Quiet while it listens, loud for the one second it needs to be.",
+    "why": "People's time costs money and nobody wants to be the one who drags the room back. A pineapple is a fun, gentle nudge, the way the Wieden+Kennedy safe word was.",
+    "feeling": "Playful but political: a wink from a mate in the room, so nobody has to be the bad guy. Fun first, never a telling-off."
+  },
+
+  "idea": {
+    "metaphor": "A painted pineapple on a flat colour wall, the kind of prop an agency would put in its reception next to the slide.",
+    "summary": "Big flat colours, a fat friendly typeface and a glossy painted pineapple that looks like a real object. Quiet colour while the meeting is on track, then everything fires at once when the pineapple lights. A good meeting ends on zero, which is a party.",
+    "never": [
+      "A luxury gift shop (no marble, velvet, gold on black, or anything you would buy at Harrods or Liberty)",
+      "A kids' party shop or holiday brochure",
+      "A nag, a siren or a telling-off (no alarm red, no shaming, no streaks)",
+      "A corporate productivity tool",
+      "Everything loud at once, except for the one pineapple moment"
+    ]
+  },
+
+  "principles": {
+    "items": [
+      "One loud thing at a time. While it listens the screen is calm, and when the pineapple lights it is the loudest thing in the room",
+      "Flat saturated colour does the work: one backdrop per screen, never a gradient",
+      "The pineapple is a real object: glossy, painted, a bit cheeky, never precious",
+      "Fat type, few words: the display face is only for big things, always in capitals",
+      "A mate in the room, not an app: words are short, human and a little funny",
+      "Readable across a table: the lit state must be obvious from two metres, and every small word passes contrast",
+      "Big enough to tap: 56px buttons everywhere, 80px for the one big button"
+    ]
+  },
+
+  "colour": {
+    "palette": {
+      "base": [
+        { "name": "Lagoon", "hex": "#19B7C9", "use": "Default backdrop. The Lagoon finish, and most screens" },
+        { "name": "Sunshine", "hex": "#FFD21A", "use": "Backdrop for the Bubblegum finish. The lit table panel" },
+        { "name": "Candy", "hex": "#FF9DC2", "use": "Backdrop for The real thing finish" },
+        { "name": "Cobalt", "hex": "#2C6BD6", "use": "The calm listening band, and the Lagoon pineapple body" }
+      ],
+      "anchor": [
+        { "name": "Night", "hex": "#16142E", "use": "Text, icons, buttons, the scoreboard band. Replaces black" },
+        { "name": "Cream", "hex": "#FFF4DF", "use": "Small text on Night or Cobalt. Replaces white for reading" }
+      ],
+      "accent": [
+        { "name": "Glow", "hex": "#FF5A4A", "use": "The lit light ring and the halo on the Lagoon finish. One per screen" },
+        { "name": "Bubblegum", "hex": "#F23DA6", "use": "The pink pineapple body, the lit table panel on Cobalt, big numerals" },
+        { "name": "Gold", "hex": "#E0B04F", "use": "The crown on the Lagoon finish" },
+        { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" },
+        { "name": "Flash", "hex": "#FFFFFF", "use": "The giant PINEAPPLE wordmark behind the object, and the ring on Bubblegum. Nothing you have to read" }
+      ]
+    },
+    "never": [
+      "Pure black (#000000). Use Night",
+      "Pure white for anything you have to read. Flash is only for the big wordmark and the light ring. Use Cream for small text",
+      "Red as a warning. The only reds are Glow, and the real pineapple's base, and they mean the pineapple, not an error",
+      "Flash text on Lagoon or Sunshine for anything that carries meaning, because it fails contrast",
+      "Gradients, glass or glow on text"
+    ],
+    "proportions": {
+      "base": 70,
+      "anchor": 15,
+      "accent": 15
+    },
+    "contrast": {
+      "pairs": [
+        { "text": "Night", "on": "Lagoon", "ratio": "7.38:1", "passes": "AAA" },
+        { "text": "Night", "on": "Sunshine", "ratio": "12.34:1", "passes": "AAA" },
+        { "text": "Night", "on": "Candy", "ratio": "9.25:1", "passes": "AAA" },
+        { "text": "Night", "on": "Bubblegum", "ratio": "5.11:1", "passes": "AA" },
+        { "text": "Night", "on": "Glow", "ratio": "5.81:1", "passes": "AA" },
+        { "text": "Night", "on": "Mint", "ratio": "9.38:1", "passes": "AAA" },
+        { "text": "Cream", "on": "Night", "ratio": "16.41:1", "passes": "AAA" },
+        { "text": "Cream", "on": "Cobalt", "ratio": "4.61:1", "passes": "AA" },
+        { "text": "Flash", "on": "Night", "ratio": "17.89:1", "passes": "AAA" },
+        { "text": "Flash", "on": "Cobalt", "ratio": "5.02:1", "passes": "AA" },
+        { "text": "Flash", "on": "Bubblegum", "ratio": "3.50:1", "passes": "AA large text only (24px, or 19px bold)" },
+        { "text": "Sunshine", "on": "Cobalt", "ratio": "3.46:1", "passes": "AA large text only (24px, or 19px bold)" },
+        { "text": "Flash", "on": "Lagoon", "ratio": "2.43:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" },
+        { "text": "Flash", "on": "Sunshine", "ratio": "1.45:1", "passes": "Fails. Decorative wordmark only, hidden from screen readers" }
+      ]
+    }
+  },
+
+  "finishes": {
+    "note": "The pineapple comes in three finishes. Each one sets the backdrop for the whole screen. The object's own colours are for the render and the 3D, not for UI text. Hexes are a guide: the final render may shift them.",
+    "items": [
+      { "name": "Lagoon", "backdrop": "#19B7C9", "body": "#2C6BD6", "crown": "#E0B04F", "base": "#14202B", "ring": "#FF5A4A", "default": true },
+      { "name": "Bubblegum", "backdrop": "#FFD21A", "body": "#F23DA6", "crown": "#FF63B9", "base": "#141414", "ring": "#FFFFFF" },
+      { "name": "The real thing", "backdrop": "#FF9DC2", "body": "#E3A32A", "crown": "#7E9B5B", "base": "#C8222F", "ring": "#FF3B3B" }
+    ]
+  },
+
+  "typography": {
+    "faces": [
+      { "family": "Bagel Fat One", "weights": [400], "source": "Google Fonts", "role": "Display only" },
+      { "family": "DM Sans", "weights": [400, 500, 700], "source": "Google Fonts", "role": "Body and buttons" },
+      { "family": "DM Mono", "weights": [400, 500], "source": "Google Fonts", "role": "Small labels" }
+    ],
+    "scale": [
+      { "role": "Wordmark (behind the pineapple)", "face": "Bagel Fat One", "weight": 400, "size": "clamp(3.6rem, 21vw, 15rem)", "lineHeight": 0.85, "case": "uppercase" },
+      { "role": "Hero title", "face": "Bagel Fat One", "weight": 400, "size": "clamp(2.6rem, 12vw, 6rem)", "lineHeight": 0.9, "case": "uppercase" },
+      { "role": "Section title", "face": "Bagel Fat One", "weight": 400, "size": "clamp(2.1rem, 9vw, 3.8rem)", "lineHeight": 0.92, "case": "uppercase" },
+      { "role": "Scoreboard numerals", "face": "Bagel Fat One", "weight": 400, "size": "clamp(4.2rem, 24vw, 11rem)", "lineHeight": 0.8, "case": "uppercase" },
+      { "role": "Card title", "face": "Bagel Fat One", "weight": 400, "size": "1.25rem", "lineHeight": 1, "case": "uppercase" },
+      { "role": "Body", "face": "DM Sans", "weight": 400, "size": "17px", "lineHeight": 1.5 },
+      { "role": "Button", "face": "DM Sans", "weight": 700, "size": "16px", "lineHeight": 1 },
+      { "role": "Label", "face": "DM Mono", "weight": 500, "size": "12px", "lineHeight": 1.2, "case": "uppercase", "letterSpacing": "0.14em" }
+    ],
+    "rules": [
+      "Bagel Fat One is for big things only: never body text, never under 24px, always capitals",
+      "DM Sans for everything you read, 17px or bigger",
+      "DM Mono for small labels and numbers, never under 12px",
+      "Nothing is italic, and nothing is a thin weight"
+    ]
+  },
+
+  "imagery": {
+    "rules": [
+      "The object is the hero: one pineapple on one flat colour backdrop, with a soft shadow on the floor",
+      "Playful, not precious: glossy paint, ceramic and plastic that look made by a person, not locked in a glass case",
+      "Put people back in: hands, coffee cups, a real table, someone laughing. If there is only the object it must have a wink, like sunglasses or headphones",
+      "Real over rendered: when we use 3D it should have scuffs, paint and weight, never mirror-perfect product-ad lighting"
+    ],
+    "referenceOnly": [
+      "The three stock photos of pineapples with sunglasses and headphones are for mood and colour only, not ours to use",
+      "Ben's 3D art concepts on the Superthread card are the style direction for the render",
+      "The first Gemini and OpenAI renders were too high end (see the references below). They are rejected, not used"
+    ]
+  },
+
+  "components": {
+    "shapes": "Pills for anything you tap or tag. 24px corners for cards. 28px for the table panel.",
+    "items": [
+      { "name": "Primary button", "spec": "56px tall, full pill, DM Sans 16 Bold, Night with backdrop-coloured text. Pressed shrinks to 97%. Focus gets a 4px Night ring, 3px out" },
+      { "name": "The big button", "spec": "80px tall and full width on the table screen. One per screen. Night with Cream text while listening" },
+      { "name": "Finish switch", "spec": "48px tall pill, DM Mono 12 Medium caps, a colour dot on the left. The chosen one fills with Night" },
+      { "name": "Table panel", "spec": "28px corners, 22px padding. Night with a Mint waveform while it listens, Sunshine with the pineapple when it lights" },
+      { "name": "Pineapple", "spec": "The 3D object, always upright, with a light ring at the base. Unlit when on track. Lit with a wobble and a halo for the pineapple moment" },
+      { "name": "Scoreboard", "spec": "Three numerals in Bagel Fat One. The last one (zero) sits on a rotated circle, because it is the party" },
+      { "name": "Tag", "spec": "DM Mono 12 caps in a pill, 32px tall, a 2px Night outline, no fill" },
+      { "name": "Icon", "spec": "24px grid, 2px line, round ends, Night" },
+      { "name": "Card", "spec": "24px corners, 2px Night outline, 16px padding. Title in Bagel Fat One 20, body in DM Sans 15" }
+    ]
+  },
+
+  "layout": {
+    "spacing": [4, 8, 12, 16, 24, 32, 48, 64],
+    "radii": { "pill": "999px", "card": "24px", "panel": "28px" },
+    "rules": [
+      "One backdrop colour per screen, and it follows the finish",
+      "Works at 390px with no sideways scroll: 16px gutters, page width 68rem at most",
+      "The giant wordmark sits behind the object, and the object overlaps it",
+      "One dark band per page: the Night scoreboard",
+      "On the table (iPad flat) the lit state must be readable from across the room, so big shapes and big colour change, not small text"
+    ]
+  },
+
+  "motion": {
+    "rules": [
+      "Quiet while listening: only a slow waveform and a gentle bob",
+      "The pineapple moment: a 0.5s pop, a wobble and a pulsing halo, then it settles",
+      "The zero scoreboard may bounce once. Nothing else loops",
+      "Respect prefers-reduced-motion: no wobble, no pulse, no bob"
+    ]
+  },
+
+  "voice": {
+    "rules": [
+      "Informal and funny, like a mate in the room, never a corporate tool",
+      "A wink, not a telling-off: the pineapple does the awkward bit so nobody has to",
+      "Short sentences, and never more than a few words on the table screen",
+      "No dashes mid-sentence, UK spelling, and every time shown is UK time"
+    ],
+    "samples": [
+      "Somebody has to say it. Let the fruit do it.",
+      "Listening. Quiet as a mouse.",
+      "Pineapple! That is number 3 today. Back to the point?",
+      "Tell me what this meeting is for, and what done looks like.",
+      "Zero pineapples. Pineapple party."
+    ]
+  },
+
+  "audiences": {
+    "views": [
+      { "name": "The table", "note": "An iPad or phone flat on the table. Big, calm until it is not, readable from across the room. The most important view" },
+      { "name": "The scoreboard", "note": "At the end, on a phone. The fun, shareable moment: 13, then 8, then 0" },
+      { "name": "The landing page", "note": "More expressive: the giant wordmark, the finish switcher, the spec cards. It is also the product" }
+    ]
+  },
+
+  "references": {
+    "liked": [
+      { "ref": "Other Wine (Cash & Carry)", "why": "Funky and almost weird. The stretched, conjoined wordmark that pours is a motion idea for the pineapple lighting" },
+      { "ref": "Spotify (Collins)", "why": "Big bright flat colours (pink, blue, yellow, teal) done as a system, not a free-for-all" },
+      { "ref": "Curo (Silverstag)", "why": "A super fat, heavy display face that feels friendly and physical. Bagel Fat One is the free stand-in" },
+      { "ref": "Three pineapple photos (teal and coral, pink on yellow, natural on pink)", "why": "Saturated flat backdrops with a playful prop: sunglasses, headphones, a gloss pink pineapple. This is the colour and the tone" },
+      { "ref": "Premier League scoreboard graphics", "why": "Big clear numerals and a league table feeling for the 13, 8, 0 scoreboard" }
+    ],
+    "disliked": [
+      { "ref": "The first Gemini and OpenAI renders", "why": "Too much high end. They feel like something you buy at Harrods or Liberty of London. They lack playfulness and humanness" }
+    ]
+  },
+
+  "openQuestions": {
+    "items": [
+      "The final 3D pineapple render and the exact finish colours. Ben's 3D concepts are the direction",
+      "The logo and wordmark: for now it is Bagel Fat One in capitals",
+      "Where the humanness comes from: real photography, hands in shot, or a character on the pineapple?",
+      "Flash (pure white) is an exception to the usual no pure white rule. Is the Brand Director happy with it, or should it become Cream?",
+      "A dark mode for dim meeting rooms",
+      "Sound: one soft pop when it lights? The iPhone silent switch mutes web sounds, and the mic will hear it",
+      "Skins (sunglasses, beret, grey cinder block) are a stretch goal"
+    ]
+  }
+}

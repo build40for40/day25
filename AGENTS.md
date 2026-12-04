@@ -8,6 +8,8 @@ Pineapple is Day 25 of 40 for 40, built live on Twitch on Friday 4 December 2026
 
 Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
+**Brand:** read `brand/brand.json` before building any UI or writing anything users will see. Use the names in `brand/tokens.css` (`--bg`, `--ink`, `--glow`, `--font-display`) instead of raw hex codes, so the branded look can replace the plain UI without layout changes. The direction is "Painted Pop", draft one.
+
 ## Layout
 
 A pnpm workspace, so the day can add artifacts without restructuring.
