@@ -82,6 +82,11 @@ export function primeAudio(): void {
   void audioContext().resume().catch(() => {});
 }
 
+/** The context `primeAudio` made, if any, so other sounds share its unlock. Never creates one. */
+export function currentAudioContext(): AudioContext | null {
+  return sharedContext && sharedContext.state !== 'closed' ? sharedContext : null;
+}
+
 function loadWorklet(context: AudioContext): Promise<void> {
   let loaded = workletLoaded.get(context);
   if (!loaded) {

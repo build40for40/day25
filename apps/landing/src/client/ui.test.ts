@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { defaultConfig } from '@day25/drift';
 import {
   agendaPreview,
   briefFromFields,
   briefFromText,
   formatClock,
+  endReasonLine,
+  LOOKS,
+  SCREENS,
+  resumeLabel,
+  ripeness,
   scoreLine,
-  transcriptFile,
-  transcriptFilename,
 } from './ui';
 
 describe('formatClock', () => {
@@ -67,31 +71,45 @@ describe('agendaPreview', () => {
   });
 });
 
-describe('transcriptFile', () => {
-  const startedAt = new Date('2026-12-04T14:03:00Z');
+describe('endReasonLine', () => {
+  it('has a line for each way a meeting ends', () => {
+    expect(endReasonLine('cap', null)).toBe('30 minutes up. Time for a break.');
+    expect(endReasonLine('idle', null)).toBe('10 minutes of silence, so I stopped listening.');
+    expect(endReasonLine(null, null)).toBe("Here's how it went.");
+  });
+});
 
-  it('writes the brief, the lines and the pineapple marks in order', () => {
-    const file = transcriptFile({
-      startedAt,
-      lengthMs: 200_000,
-      brief: { purpose: 'Pick the name', outcome: 'One name', context: '', agenda: ['Vote'] },
-      stats: { pineapples: 2, calledByRoom: 1, territoryMs: 0, checks: 4, marks: [] },
-      log: [
-        { atMs: 5_000, kind: 'said', text: 'Right, the name.' },
-        { atMs: 20_000, kind: 'locked', text: '' },
-        { atMs: 150_000, kind: 'pineapple', text: '' },
-        { atMs: 190_000, kind: 'roomPineapple', text: '(no check yet)' },
-      ],
-    });
-    expect(file).toMatch(/Started: Friday,? 4 December 2026.*14:03 \(UK time\)/);
-    expect(file).toContain('Pineapples: 2 (1 called by the room)');
-    expect(file).toContain('Here to: Pick the name\nDone when: One name\nAgenda: Vote');
-    expect(file).toContain('[00:05] Right, the name.\n[00:20] --- Brief locked in');
-    expect(file).toContain('[02:30] *** PINEAPPLE (Pineapple called it) ***');
-    expect(file).toContain('[03:10] *** PINEAPPLE (the room called it) *** (no check yet)');
+describe('resumeLabel', () => {
+  it('says click on a laptop and tap on a touch device', () => {
+    expect(resumeLabel(false)).toBe('Click to resume');
+    expect(resumeLabel(true)).toBe('Tap to resume');
+  });
+});
+
+describe('drifting stage', () => {
+  it('has its own screen and a ripening look', () => {
+    expect(SCREENS.drifting).toBe('drifting');
+    expect(SCREENS.drifting).not.toBe(SCREENS.onTrack);
+    expect(LOOKS[SCREENS.drifting]).toBe('ripening');
+  });
+});
+
+describe('ripeness', () => {
+  it('runs from 0 as the Warning starts to 1 as the countdown ends', () => {
+    expect(ripeness(90_000, 90_000)).toBe(0);
+    expect(ripeness(45_000, 90_000)).toBe(0.5);
+    expect(ripeness(0, 90_000)).toBe(1);
   });
 
-  it('names the file after the London start time', () => {
-    expect(transcriptFilename(new Date('2026-07-01T09:05:00Z'))).toBe('pineapple-2026-07-01-1005.txt');
+  it('clamps to 0..1 and is 0 with no countdown', () => {
+    expect(ripeness(120_000, 90_000)).toBe(0);
+    expect(ripeness(-5_000, 90_000)).toBe(1);
+    expect(ripeness(null, 90_000)).toBe(0);
+    expect(ripeness(10_000, 0)).toBe(0);
+  });
+
+  it('uses the drift config for the Warning length by default', () => {
+    expect(ripeness(defaultConfig.warningMs)).toBe(0);
+    expect(ripeness(defaultConfig.warningMs / 2)).toBe(0.5);
   });
 });

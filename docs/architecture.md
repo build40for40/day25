@@ -172,13 +172,14 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 
 | Stage | Starts when | On screen |
 | --- | --- | --- |
-| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. |
+| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | The screen shows the pineapple starting to ripen ("Starting to ripen"). The room gets 45 seconds of drift before the warning. One soft chime plays as the pineapple starts to ripen. |
 | **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 60 seconds unless you get back on topic." |
 | **Pineapple** | Still off topic when the countdown runs out | The pineapple lights up and says "Pineapple". It shows again every 60 seconds until the room is back on track. |
 
 - **Back on track** takes one on-topic check from any stage. Once the room is drifting, checks judge only the last 30 seconds, so old off-topic talk doesn't hold it back, and an unsure check counts as back on track when it leans on topic (`towardsOutcome` or `onAgenda` above 0.5, and `smallTalk` not a yes). After recovering, checks never look back past that moment. The timers start from scratch next time.
 - **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 60 second countdown always shows before the judge calls a pineapple.
-- **No sound.** Pineapple is visual only.
+- **One soft chime.** When the room enters Drifting, as the pineapple starts to ripen, one soft chime plays, so a room that is talking and not looking at the screen still notices. It plays once per drift episode: never on the Warning, a 60 second repeat or a pineapple the room calls. Everything else is visual.
+- **The pineapple ripens in colour** from stage to stage. It is green On track, turns green and yellow in Drifting, ripens towards yellow as the Warning countdown runs (the page sets `--ripeness` from 0 to 1) and is fully ripe and lit at the Pineapple. One on-topic check brings back the green one. The colour is decoration, since the words on screen already say the stage.
 - **The count** goes up once per pineapple, not on every 60 second repeat.
 - **Unsure checks** pause the drift timers, so a muddled stretch of transcript can't light the pineapple on its own.
 
@@ -192,7 +193,7 @@ Once the goal is locked, anyone can say "pineapple", just like the original ritu
 - **If it's already lit,** nothing happens.
 - **Forgiven like any other:** once the room is back on topic, one on-topic check clears it.
 
-The marks live in memory with the rest of the transcript. To turn them into eval data, the end of meeting screen offers a "Download transcript" button that saves the transcript with the marks to that device. Nothing is sent anywhere or kept by us, so this stays inside "never store transcripts".
+There is no download. The marks live in memory for the meeting only and go when the tab closes, so this stays inside "never store transcripts". Labelled eval data comes from the eval runner, not from live meetings.
 
 ## End of meeting
 
@@ -219,7 +220,7 @@ The Worker keeps no state at all.
 - Audio goes from the browser straight to the speech-to-text provider. The Worker never sees it.
 - Transcript text passes through the Worker only to reach the brief and drift models. It is never logged or stored. Worker observability is on, so log statuses and timings only, never request bodies.
 - The team is happy for transcript text, internal and client meetings alike, to go to TypeSafe and Anthropic. TypeSafe doesn't train on requests.
-- The only way a transcript leaves the tab is the end of meeting download, onto the user's own device.
+- A transcript never leaves the tab except to reach the brief and drift models. There is no download.
 - The eval transcripts are real meetings, so they stay local and gitignored, never in this public repo, even though they can be sent to TypeSafe and Anthropic.
 
 ## Safety limits
@@ -258,6 +259,7 @@ Researched on 4 December 2026 from the vendors' live docs and pricing pages. Acc
 
 - Capture with `getUserMedia` into an AudioWorklet that outputs 16 kHz PCM. This works the same in Chrome, Safari and Firefox. Most hardware runs at 48 kHz, so read `ctx.sampleRate` and downsample in the worklet. Don't use MediaRecorder: Safari gives mp4/AAC, which doesn't stream.
 - Create and `resume()` the AudioContext inside the Start click, since browsers block audio until a user gesture. In Safari, watch `statechange` too: a call or Siri can suspend it.
+- The drift chime (`src/client/chime.ts`) plays on that same AudioContext, straight to its destination and never into the mic graph. If there's no context or it won't resume, it stays silent.
 - A sleeping screen or a backgrounded tab can kill the mic, worst on iPad. Take a Screen Wake Lock (in every major browser now), take it again on `visibilitychange`, and if the page comes back with a dead mic, show "Click to resume" and rerun `getUserMedia`.
 - Browser WebSockets can't set headers, so the temporary token goes in the query string. Keep it single-use and short-lived.
 - Try `echoCancellation: false` and `noiseSuppression: false` for a far-field table mic, and compare on a real room.
@@ -280,7 +282,7 @@ We have 25 transcripts of our own plan and brief meetings, one a day. They're pl
 4. **Label.** A human checks a few pineapples per transcript and marks each right or wrong, plus any obvious drift that got no pineapple. That's the baseline.
 5. **Tune.** Sweep the thresholds and timings against the labels on 18 transcripts and check the result on the other 7, so we don't tune to cases we've memorised.
 
-Downloaded transcripts from real meetings add to this over time: each spoken "pineapple" is a labelled drift the model missed.
+Labelled eval data comes from this runner, not from live meetings, since the app keeps no transcripts.
 
 Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on TypeSafe, plus 25 Claude calls for the briefs.
 
@@ -291,19 +293,19 @@ Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on T
 3. Typed brief, Confirming card, then the spoken brief.
 4. `/check` plus the state machine with the default numbers.
 5. Evals on the transcripts, then tune the numbers and pick the judge.
-6. Warning countdown, repeat cue, spoken pineapple, end of meeting stats and download.
+6. Warning countdown, repeat cue, spoken pineapple, end of meeting stats.
 7. Caps, wake lock and idle stop.
 8. Swap in the branded UI.
 
 ## Still open
 
-Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, then a 60 second countdown so the pineapple lights at 1 minute 45 seconds of sustained drift (picked by replaying hand-labelled drift from 18 transcripts), per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
+Settled on 4 December: internal and client meetings both, visual apart from one soft chime as the room starts to drift, anyone can say "pineapple", 45 seconds of free drift, then a 60 second countdown so the pineapple lights at 1 minute 45 seconds of sustained drift (picked by replaying hand-labelled drift from 18 transcripts), per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
 
 Assumed, shout if wrong:
 
 - A spoken "pineapple" lights the pineapple as well as marking the moment.
 - Repeats every 60 seconds don't add to the count.
-- The end of meeting download is how marked transcripts become eval data.
+- There is no end of meeting download. Room-called pineapple marks live in memory for the meeting only, and labelled eval data comes from the eval runner.
 
 Only answered by building and testing:
 
