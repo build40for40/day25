@@ -8,7 +8,8 @@
     "start": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/run.ts",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json",
-    "timings": "tsx src/timings.ts"
+    "timings": "tsx src/timings.ts",
+    "compare": "env -u ANTHROPIC_BASE_URL tsx --env-file-if-exists=../.env src/compare.ts"
   },
   "dependencies": {
     "@day25/drift": "workspace:*",
