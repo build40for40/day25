@@ -57,7 +57,10 @@
         { "name": "Bubblegum", "hex": "#D4147F", "use": "The deep hot pink: the pink pineapple body, the lit table panel on Cobalt, big numerals. Cream text passes on it" },
         { "name": "Deep cobalt", "hex": "#1F4FB5", "use": "The giant PINEAPPLE wordmark on Sunshine, where Cream would fail" },
         { "name": "Gold", "hex": "#E0B04F", "use": "The crown on the Lagoon finish" },
-        { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" }
+        { "name": "Mint", "hex": "#19D3B3", "use": "The listening waveform on Night" },
+        { "name": "Pineapple", "hex": "#F5B92E", "use": "The colour of the pineapple itself, in the hero render. Warmer and deeper than Sunshine, which is a flat backdrop, so the fruit never disappears into it. Looks best on Lagoon, Cobalt, Night and Candy. Never text on a light backdrop" },
+        { "name": "Pineapple glow", "hex": "#FBE8A6", "use": "The lit pineapple: the pale butter yellow the body turns when it glows from inside. Also the halo on Night or Cobalt" },
+        { "name": "Leaf", "hex": "#1F7A3A", "use": "The pineapple's leaves in the hero render. Cream text passes on it. On Lagoon and Candy it is for the object only, never for text" }
       ]
     },
     "never": [
@@ -81,6 +84,9 @@
         { "text": "Deep cobalt", "on": "Sunshine", "ratio": "5.09:1", "passes": "AA" },
         { "text": "Night", "on": "Glow", "ratio": "5.81:1", "passes": "AA" },
         { "text": "Night", "on": "Mint", "ratio": "9.38:1", "passes": "AAA" },
+        { "text": "Night", "on": "Pineapple", "ratio": "10.11:1", "passes": "AAA" },
+        { "text": "Night", "on": "Pineapple glow", "ratio": "14.65:1", "passes": "AAA" },
+        { "text": "Cream", "on": "Leaf", "ratio": "4.93:1", "passes": "AA" },
         { "text": "Cream", "on": "Night", "ratio": "16.41:1", "passes": "AAA" },
         { "text": "Cream", "on": "Cobalt", "ratio": "4.61:1", "passes": "AA" },
         { "text": "Cream", "on": "Bubblegum", "ratio": "4.58:1", "passes": "AA" },
@@ -129,9 +135,23 @@
     "rules": [
       "The object is the hero: one pineapple on one flat colour backdrop, with a soft shadow on the floor",
       "Playful, not precious: glossy paint, ceramic and plastic that look made by a person, not locked in a glass case",
-      "Put people back in: hands, coffee cups, a real table, someone laughing. If there is only the object it must have a wink, like sunglasses or headphones",
+      "Put people back in: hands, coffee cups, a real table, someone laughing. The object has no face and no sunglasses: the personality is the glow, not a mascot",
       "Real over rendered: when we use 3D it should have scuffs, paint and weight, never mirror-perfect product-ad lighting"
     ],
+    "assets": {
+      "status": "Draft hero renders, made with Gemini from Ben's glossy vinyl render and the picked OpenAI and Gemini 'on the table' and 'lit up' images. Free to replace with a better render, keeping the same file names.",
+      "style": "A chubby, glossy vinyl pineapple speaker: soft rounded diamond bumps, fat dark green leaves, a band of small round speaker holes, a ring of light at the base. Pineapple and Leaf colours. No face.",
+      "files": [
+        { "path": "apps/landing/public/day25/brand/pineapple-unlit.jpg", "url": "/day25/brand/pineapple-unlit.jpg", "state": "Quiet: listening and on track. Glossy yellow, dim base ring", "size": "1045 x 1400, on a flat Lagoon backdrop" },
+        { "path": "apps/landing/public/day25/brand/pineapple-lit.jpg", "url": "/day25/brand/pineapple-lit.jpg", "state": "The pineapple moment: glowing from inside, bright ring and seams", "size": "1045 x 1400, on a flat Lagoon backdrop" }
+      ],
+      "howToUse": [
+        "Swap the two images when the state changes: unlit while listening or on track, lit when the pineapple lights. Cross-fade over 0.2s, or pop it with --pop",
+        "Both are on the Lagoon backdrop (#19B7C9), so put them on a Lagoon screen or a Lagoon panel. For another backdrop, cut the object out or ask for a new render on that colour",
+        "Keep the same size and position in both states so nothing jumps",
+        "Add width and height to the img tag and a text alternative: 'The pineapple, quiet' and 'The pineapple, lit up'"
+      ]
+    },
     "referenceOnly": [
       "The three stock photos of pineapples with sunglasses and headphones are for mood and colour only, not ours to use",
       "Ben's 3D art concepts on the Superthread card are the style direction for the render",
