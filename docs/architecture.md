@@ -172,13 +172,13 @@ Not a straight on or off. Drift goes through three stages, and the room can get 
 
 | Stage | Starts when | On screen |
 | --- | --- | --- |
-| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. |
+| **Drifting** | Two off-topic checks in a row (an unsure one in between doesn't break the run) | Nothing changes. The room gets 45 seconds of free drift. One soft chime plays as the pineapple starts to ripen. |
 | **Warning** | Still off topic after 45 seconds | A visual cue that you're in pineapple territory, with a countdown: "Pineapple in 90 seconds unless you get back on topic." |
 | **Pineapple** | Still off topic when the countdown runs out | The pineapple lights up and says "Pineapple". It shows again every 60 seconds until the room is back on track. |
 
 - **Back on track** takes one on-topic check from any stage. Once the room is drifting, checks judge only the last 30 seconds, so old off-topic talk doesn't hold it back, and an unsure check counts as back on track when it leans on topic (`towardsOutcome` or `onAgenda` above 0.5, and `smallTalk` not a yes). After recovering, checks never look back past that moment. The timers start from scratch next time.
 - **A late tick,** for example from a sleeping tablet, starts the Warning when it lands, so the full 90 second countdown always shows before the judge calls a pineapple.
-- **No sound.** Pineapple is visual only.
+- **One soft chime.** When the room enters Drifting, as the pineapple starts to ripen, one soft chime plays, so a room that is talking and not looking at the screen still notices. It plays once per drift episode: never on the Warning, a 60 second repeat or a pineapple the room calls. Everything else is visual.
 - **The count** goes up once per pineapple, not on every 60 second repeat.
 - **Unsure checks** pause the drift timers, so a muddled stretch of transcript can't light the pineapple on its own.
 
@@ -258,6 +258,7 @@ Researched on 4 December 2026 from the vendors' live docs and pricing pages. Acc
 
 - Capture with `getUserMedia` into an AudioWorklet that outputs 16 kHz PCM. This works the same in Chrome, Safari and Firefox. Most hardware runs at 48 kHz, so read `ctx.sampleRate` and downsample in the worklet. Don't use MediaRecorder: Safari gives mp4/AAC, which doesn't stream.
 - Create and `resume()` the AudioContext inside the Start click, since browsers block audio until a user gesture. In Safari, watch `statechange` too: a call or Siri can suspend it.
+- The drift chime (`src/client/chime.ts`) plays on that same AudioContext, straight to its destination and never into the mic graph. If there's no context or it won't resume, it stays silent.
 - A sleeping screen or a backgrounded tab can kill the mic, worst on iPad. Take a Screen Wake Lock (in every major browser now), take it again on `visibilitychange`, and if the page comes back with a dead mic, show "Click to resume" and rerun `getUserMedia`.
 - Browser WebSockets can't set headers, so the temporary token goes in the query string. Keep it single-use and short-lived.
 - Try `echoCancellation: false` and `noiseSuppression: false` for a far-field table mic, and compare on a real room.
@@ -297,7 +298,7 @@ Cost: 25 meetings of about an hour is around 5,000 checks, which is pennies on T
 
 ## Still open
 
-Settled on 4 December: internal and client meetings both, visual only with no sound, anyone can say "pineapple", 45 seconds of free drift, per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
+Settled on 4 December: internal and client meetings both, visual apart from one soft chime as the room starts to drift, anyone can say "pineapple", 45 seconds of free drift, per-meeting stats with nothing stored, the AssemblyAI credit as the budget, transcripts can go to TypeSafe and Anthropic, meetings are capped at 30 minutes, and the routes are open with no meeting tickets.
 
 Assumed, shout if wrong:
 

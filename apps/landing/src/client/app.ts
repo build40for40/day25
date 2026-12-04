@@ -13,6 +13,7 @@ import {
 } from '@day25/drift';
 import { ApiFailure, requestBrief, requestCheck, startSession } from './api';
 import { type Listening, ListeningError, primeAudio, startListening } from './audio';
+import { chime, shouldChime } from './chime';
 import { createFakeFeed, type DebugPanel, type FakeFeed, type FeedOptions, fakeBrief, fakeJudgments, line, mountDebug, type Tone } from './debug';
 import {
   briefFromText,
@@ -176,6 +177,7 @@ export function startApp(root: HTMLElement): void {
       if (before !== 'ended' && machine.stage === 'ended') ended(m);
     }
     render();
+    if (shouldChime(before, machine.stage)) chime();
     if (flash) ui.flashPineapple();
   }
 
@@ -275,7 +277,8 @@ export function startApp(root: HTMLElement): void {
 
   async function start(): Promise<void> {
     if (busy || machine.stage !== 'idle') return;
-    if (usingMic) primeAudio();
+    // Always unlock audio in the click, so the drift chime plays in ?debug too.
+    primeAudio();
     notice = null;
     busy = 'Warming up the mic. Allow it if your browser asks.';
     const m: Meeting = {
