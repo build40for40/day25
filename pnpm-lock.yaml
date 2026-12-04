@@ -193,6 +193,9 @@ importers:
 
   evals:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.16.0
+        version: 1.16.0
       '@day25/drift':
         specifier: workspace:*
         version: link:../packages/drift

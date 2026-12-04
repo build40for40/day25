@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pineapple or not</title>
+    <style>
+      :root {
+        --bg: #fbf7ec;
+        --card: #ffffff;
+        --ink: #1f1d1a;
+        --muted: #6b665c;
+        --line: #e6dfcc;
+        --off: #d9480f;
+        --on: #2b8a3e;
+        --unsure: #8a7f63;
+        --accent: #f2c230;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171613;
+          --card: #22201c;
+          --ink: #f1ece0;
+          --muted: #a59e8c;
+          --line: #35322b;
+          --off: #ff8a50;
+          --on: #69db7c;
+          --unsure: #b5ab92;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, sans-serif;
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+      header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      h1 { font-size: 22px; margin: 0; }
+      .progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .bar { height: 6px; background: var(--line); border-radius: 3px; margin: 12px 0 20px; overflow: hidden; }
+      .bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.2s; }
+      details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+      summary { cursor: pointer; font-weight: 600; }
+      details ul { margin: 8px 0 4px; padding-left: 20px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+      .brief { color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+      .brief b { color: var(--ink); font-weight: 600; }
+      .lines p { margin: 0 0 8px; }
+      .lines p:last-child { margin-bottom: 0; }
+      .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+      button {
+        font: inherit; font-weight: 600; padding: 14px 8px; border-radius: 10px; cursor: pointer;
+        border: 2px solid var(--line); background: var(--card); color: var(--ink);
+      }
+      button kbd { display: block; font-size: 12px; font-weight: 400; color: var(--muted); font-family: inherit; }
+      button.off { border-color: var(--off); }
+      button.on { border-color: var(--on); }
+      button.unsure { border-color: var(--unsure); }
+      button.chosen.off { background: var(--off); color: #fff; }
+      button.chosen.on { background: var(--on); color: #fff; }
+      button.chosen.unsure { background: var(--unsure); color: #fff; }
+      button.chosen kbd { color: inherit; }
+      nav { display: flex; justify-content: space-between; margin-top: 12px; }
+      nav button { padding: 8px 14px; font-weight: 400; border-width: 1px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+      .hidden { display: none; }
+      .error { color: var(--off); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Pineapple or not?</h1>
+        <span class="progress" id="progress"></span>
+      </header>
+      <div class="bar"><span id="bar"></span></div>
+
+      <details>
+        <summary>How to grade</summary>
+        <ul>
+          <li>Each card is about 45 seconds of a real plan and brief meeting: what Pineapple's judge would see. Decide whether the room is off topic right now, as if you were sitting there.</li>
+          <li><b>Off topic:</b> small talk, sorting out laptops or the stream, a tangent that doesn't help the outcome, a story that hasn't come back to the work yet.</li>
+          <li><b>On topic:</b> discussing, deciding or brainstorming towards the outcome, wild ideas and examples of the problem included, even with a joke along the way.</li>
+          <li><b>Can't tell</b> when the text is too garbled or it's half and half.</li>
+          <li>Keys: <b>O</b> off, <b>N</b> on, <b>U</b> can't tell, arrows to move. Grades save as you go, so you can stop and come back.</li>
+        </ul>
+      </details>
+
+      <section id="grading">
+        <div class="card">
+          <div class="brief" id="brief"></div>
+          <div class="lines" id="lines"></div>
+        </div>
+        <div class="buttons">
+          <button class="off" data-grade="off">Off topic<kbd>O</kbd></button>
+          <button class="on" data-grade="on">On topic<kbd>N</kbd></button>
+          <button class="unsure" data-grade="unsure">Can't tell<kbd>U</kbd></button>
+        </div>
+        <nav>
+          <button id="back">← Back</button>
+          <button id="results-link">Results so far</button>
+          <button id="next">Next →</button>
+        </nav>
+      </section>
+
+      <section id="results" class="hidden">
+        <div class="card">
+          <h2 style="margin-top: 0">How often each one agreed with you</h2>
+          <div id="summary"></div>
+        </div>
+        <nav>
+          <button id="back-to-grading">← Keep grading</button>
+        </nav>
+      </section>
+      <p class="error" id="error"></p>
+    </main>
+    <script>
+      const state = { windows: [], grades: {}, index: 0 };
+      const $ = (id) => document.getElementById(id);
+
+      const firstUngraded = () => {
+        const i = state.windows.findIndex((w) => !state.grades[w.id]);
+        return i === -1 ? state.windows.length - 1 : i;
+      };
+
+      function render() {
+        const graded = state.windows.filter((w) => state.grades[w.id]).length;
+        $('progress').textContent = `${graded} of ${state.windows.length} graded · card ${state.index + 1}`;
+        $('bar').style.width = `${(100 * graded) / state.windows.length}%`;
+        const w = state.windows[state.index];
+        const brief = $('brief');
+        brief.replaceChildren();
+        for (const [label, text] of [['Purpose', w.brief.purpose], ['Outcome', w.brief.outcome || 'none stated']]) {
+          const line = document.createElement('div');
+          const b = document.createElement('b');
+          b.textContent = `${label}: `;
+          line.append(b, text);
+          brief.append(line);
+        }
+        $('lines').replaceChildren(
+          ...w.lines.map((text) => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            return p;
+          }),
+        );
+        document.querySelectorAll('[data-grade]').forEach((button) => {
+          button.classList.toggle('chosen', state.grades[w.id] === button.dataset.grade);
+        });
+      }
+
+      async function grade(value) {
+        const w = state.windows[state.index];
+        const next = state.grades[w.id] === value ? null : value;
+        if (next) state.grades[w.id] = next;
+        else delete state.grades[w.id];
+        render();
+        const response = await fetch('/api/grade', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: w.id, grade: next }),
+        });
+        $('error').textContent = response.ok ? '' : 'That grade did not save. Is the server still running?';
+        if (next && state.index < state.windows.length - 1) setTimeout(() => move(1), 150);
+        else if (next && state.windows.every((x) => state.grades[x.id])) showResults();
+      }
+
+      function move(step) {
+        state.index = Math.min(state.windows.length - 1, Math.max(0, state.index + step));
+        render();
+      }
+
+      async function showResults() {
+        const s = await (await fetch('/api/summary')).json();
+        const pct = (a) => (a.graded ? `${Math.round((100 * a.agreed) / a.graded)}%` : '-');
+        const table = (rows) =>
+          `<table><tr><th></th><th>agreed</th><th></th></tr>${rows
+            .map((a) => `<tr><td>${a.source}</td><td>${a.agreed} of ${a.graded}</td><td>${pct(a)}</td></tr>`)
+            .join('')}</table>`;
+        $('summary').innerHTML =
+          `<p>${s.graded} of ${s.total} graded. You called ${s.youSaidOff} off topic and couldn't tell on ${s.unsure}.</p>` +
+          `<h3>All graded windows</h3>${table(s.agreement)}` +
+          `<h3>Only the disputed ones</h3>${table(s.disputedAgreement)}` +
+          `<p>Labels are the first-pass drift labels. TypeSafe and Claude are the two judges on the same 45 seconds.</p>`;
+        $('grading').classList.add('hidden');
+        $('results').classList.remove('hidden');
+      }
+
+      function showGrading() {
+        $('results').classList.add('hidden');
+        $('grading').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => grade(b.dataset.grade)));
+      $('back').addEventListener('click', () => move(-1));
+      $('next').addEventListener('click', () => move(1));
+      $('results-link').addEventListener('click', showResults);
+      $('back-to-grading').addEventListener('click', showGrading);
+      document.addEventListener('keydown', (e) => {
+        if ($('grading').classList.contains('hidden') || e.metaKey || e.ctrlKey || e.altKey) return;
+        const key = e.key.toLowerCase();
+        if (key === 'o') grade('off');
+        else if (key === 'n') grade('on');
+        else if (key === 'u') grade('unsure');
+        else if (e.key === 'ArrowLeft') move(-1);
+        else if (e.key === 'ArrowRight') move(1);
+      });
+
+      fetch('/api/windows')
+        .then((r) => r.json())
+        .then(({ windows, grades }) => {
+          state.windows = windows;
+          state.grades = grades;
+          state.index = firstUngraded();
+          render();
+        })
+        .catch(() => ($('error').textContent = 'Could not load the windows. Is the server running?'));
+    </script>
+  </body>
+</html>
