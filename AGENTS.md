@@ -13,7 +13,7 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the app, served by a Cloudflare Worker named `day25`.
-  - `src/client/`: the page. Vite builds it into `dist/day25/` with `/day25/` as its base, and wrangler runs that build itself before every dev, deploy, dry run and preview upload. Static files that skip the bundler go in `public/` and are served under `/day25/`. `dev-audio.html` is a mic check page at `/day25/dev-audio`.
+  - `src/client/`: the page. Vite builds it into `dist/day25/` with `/day25/` as its base, and wrangler runs that build itself before every dev, deploy, dry run and preview upload. Static files that skip the bundler go in `public/` and are served under `/day25/`. `dev-audio.html` is a mic check page at `/day25/dev-audio`. `/day25/?debug` swaps the mic for a fake transcript with buttons, a fast clock, fake or real judges and the live state and judgments (`?debug=mic` keeps the real mic).
   - `src/worker.ts`: the Worker, which only runs for `/day25/api/*` (`assets.run_worker_first`). It routes to `src/routes/`, and every route reads its body with `readJson` from `src/http.ts`, which answers 413 past the route's cap.
   - `src/api-types.ts`: the request and response bodies of `/session`, `/brief` and `/check`, shared by the Worker and the page (`src/client/api.ts`).
 - `packages/drift`: the shared types (`Brief`, `Utterance`, `Judgments`, `Verdict`), the meeting state machine and its config. Pure TypeScript, no browser or network code.

@@ -2,9 +2,10 @@
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Day 25 of 40 for 40</title>
-    <meta name="description" content="Being built live today, from London, as part of 40 for 40.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pineapple · Day 25 of 40 for 40</title>
+    <meta name="description" content="Pineapple listens to your meeting and lights up when the room drifts off topic, so nobody has to be the one who says it.">
+    <meta name="theme-color" content="#fbf7ef">
     <style>
       :root {
         color-scheme: light dark;
@@ -14,6 +15,14 @@
         --line: #e4dccd;
         --pop: #c8421c;
         --on-pop: #fff;
+        --go: #2f8f5b;
+        --go-wash: #e6f3ea;
+        --warn: #b86b00;
+        --warn-wash: #fbecd2;
+        --pine: #f5c518;
+        --pine-wash: #fff4c2;
+        --leaf: #3f8f3a;
+        --danger: #b3261e;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -23,75 +32,330 @@
           --line: #332f28;
           --pop: #ff7a52;
           --on-pop: #1c1a17;
+          --go: #5cc488;
+          --go-wash: #14251b;
+          --warn: #f0a640;
+          --warn-wash: #2c2110;
+          --pine: #ffd43b;
+          --pine-wash: #2e2810;
+          --leaf: #6cc463;
+          --danger: #ff8a80;
         }
       }
       * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
         min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 24px 16px;
+        display: flex;
+        flex-direction: column;
         background: var(--paper);
         color: var(--ink);
-        font: 17px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        transition: background-color 0.6s ease;
       }
-      main { width: 100%; max-width: 34rem; }
-      .day {
-        display: inline-block;
-        margin: 0 0 20px;
-        padding: 4px 10px;
-        border: 1px solid var(--line);
+      body[data-look="calm"] { background: var(--go-wash); }
+      body[data-look="territory"] { background: var(--warn-wash); }
+      body[data-look="pineapple"] { background: var(--pine-wash); }
+      button, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: default; opacity: 0.55; }
+      :focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      }
+      .mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: -0.01em; }
+      .mark svg { width: 20px; height: 28px; }
+      .timer { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+      .timer b { color: var(--ink); font-weight: 600; }
+      .bar .ghost { padding: 6px 14px; font-size: 0.9rem; }
+
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 8px 16px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .screen { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+      h1, h2 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+      h1 { font-size: clamp(2.6rem, 12vw, 4.2rem); }
+      h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+      p { margin: 0; text-wrap: pretty; }
+      .lede { color: var(--soft); max-width: 28rem; }
+      .small { color: var(--soft); font-size: 0.9rem; max-width: 30rem; }
+      .eyebrow { color: var(--soft); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+      .big {
+        width: min(64vw, 15rem);
+        aspect-ratio: 1;
+        border: 0;
+        border-radius: 50%;
+        background: var(--pop);
+        color: var(--on-pop);
+        font-size: clamp(1.4rem, 6vw, 1.8rem);
+        font-weight: 700;
+        box-shadow: 0 10px 30px color-mix(in srgb, var(--pop) 35%, transparent);
+        transition: transform 0.15s ease;
+      }
+      .big:active:not(:disabled) { transform: scale(0.96); }
+      .big.small-big { width: min(52vw, 12rem); font-size: clamp(1.2rem, 5vw, 1.5rem); }
+      .primary, .ghost {
+        min-height: 48px;
+        padding: 10px 22px;
         border-radius: 999px;
-        color: var(--soft);
-        font-size: 0.8rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font-weight: 600;
       }
-      .day b { color: var(--pop); font-weight: 600; }
-      h1 {
-        margin: 0 0 12px;
-        font-size: clamp(2.4rem, 11vw, 4rem);
-        line-height: 1.02;
-        letter-spacing: -0.03em;
-        text-wrap: balance;
-      }
-      p { margin: 0 0 16px; text-wrap: pretty; }
-      .problem { color: var(--soft); }
-      nav {
+      .primary { border: 0; background: var(--pop); color: var(--on-pop); }
+      .ghost { border: 1px solid var(--line); background: transparent; }
+      .ghost:hover:not(:disabled) { border-color: var(--ink); }
+      .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+      .notice {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 28px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 12px;
+        margin: 0 0 16px;
+        padding: 12px 16px;
+        border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
+        border-radius: 14px;
+        color: var(--danger);
+        text-align: center;
       }
-      nav a {
-        padding: 10px 16px;
+      .notice button { padding: 6px 16px; min-height: 40px; }
+
+      details { width: 100%; max-width: 30rem; text-align: left; }
+      summary { cursor: pointer; color: var(--soft); font-weight: 600; text-align: center; padding: 8px; }
+      ol { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+
+      .words {
+        width: 100%;
+        min-height: 7.5em;
+        max-height: 34svh;
+        overflow-y: auto;
+        padding: 14px 16px;
         border: 1px solid var(--line);
-        border-radius: 10px;
-        color: inherit;
-        font-weight: 600;
-        text-decoration: none;
+        border-radius: 16px;
+        text-align: left;
+        font-size: 1.05rem;
+        overflow-wrap: anywhere;
       }
-      nav a:first-child { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
-      nav a:hover { border-color: var(--ink); }
-      a:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
-      footer { margin-top: 40px; color: var(--soft); font-size: 0.85rem; }
+      .words p + p { margin-top: 6px; }
+      .words .interim, .words .placeholder { color: var(--soft); font-style: italic; }
+      .nudge { padding: 8px 14px; border-radius: 12px; background: var(--warn-wash); color: var(--ink); }
+      form { display: grid; gap: 10px; margin-top: 8px; }
+      textarea {
+        width: 100%;
+        min-height: 6em;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: transparent;
+        resize: vertical;
+      }
+
+      .brief { width: 100%; max-width: 30rem; margin: 0; display: grid; gap: 4px; text-align: left; }
+      .brief dt { color: var(--soft); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+      .brief dd { margin: 0 0 12px; font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+      .brief dd.agenda { font-size: 1rem; font-weight: 400; }
+
+      .wave { display: flex; align-items: center; gap: 8px; height: 120px; }
+      .wave span {
+        width: 12px;
+        height: 30%;
+        border-radius: 6px;
+        background: var(--go);
+        animation: wave 1.4s ease-in-out infinite;
+      }
+      .wave span:nth-child(2) { animation-delay: -1.1s; }
+      .wave span:nth-child(3) { animation-delay: -0.8s; }
+      .wave span:nth-child(4) { animation-delay: -0.5s; }
+      .wave span:nth-child(5) { animation-delay: -0.2s; }
+      @keyframes wave { 0%, 100% { height: 22%; } 50% { height: 90%; } }
+      body[data-deaf] .wave span { animation-play-state: paused; opacity: 0.35; }
+      .status { color: var(--go); font-weight: 600; font-size: 1.15rem; }
+      .goal-line { color: var(--soft); max-width: 30rem; overflow-wrap: anywhere; }
+
+      .pineapple { width: min(48vw, 220px); height: auto; overflow: visible; }
+      .pineapple.dim { --body: var(--line); --leaves: var(--soft); --scales: var(--soft); opacity: 0.8; }
+      .pineapple.lit {
+        --body: var(--pine);
+        --leaves: var(--leaf);
+        --scales: color-mix(in srgb, var(--pine) 55%, #7a4a00);
+        filter: drop-shadow(0 0 28px color-mix(in srgb, var(--pine) 80%, transparent));
+      }
+      .pineapple.flash { animation: flash 0.9s cubic-bezier(0.2, 1.4, 0.4, 1); }
+      @keyframes flash {
+        0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
+        60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0); }
+      }
+      .territory { color: var(--warn); }
+      .countdown { font-size: clamp(3rem, 16vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--warn); }
+      .shout { font-size: clamp(3rem, 15vw, 5.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+
+      .stats { width: 100%; max-width: 26rem; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; text-align: left; }
+      .stats dt { color: var(--soft); }
+      .stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+      .party { animation: party 0.8s ease-in-out 3; }
+      @keyframes party { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.05); } 75% { transform: rotate(4deg) scale(1.05); } }
+
+      .busy { color: var(--soft); }
+
+      footer { padding: 16px 16px max(16px, env(safe-area-inset-bottom)); color: var(--soft); font-size: 0.85rem; text-align: center; }
       footer a { color: inherit; }
+
+      .debug {
+        width: 100%;
+        max-width: 60rem;
+        margin: 0 auto;
+        padding: 12px 16px 24px;
+        border-top: 1px dashed var(--line);
+        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-align: left;
+      }
+      .debug summary { text-align: left; padding: 4px 0; }
+      .debug .row { justify-content: flex-start; gap: 6px; margin: 6px 0; }
+      .debug button, .debug select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+      .debug button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      .debug pre { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wave span, .pineapple.flash, .party { animation: none; }
+        .wave span { height: 50%; }
+      }
     </style>
   </head>
-  <body>
+  <body data-look="plain">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <clipPath id="pineapple-body">
+          <ellipse cx="50" cy="94" rx="30" ry="40" />
+        </clipPath>
+        <symbol id="pineapple-art" viewBox="0 0 100 140">
+          <g style="fill: var(--leaves, #3f8f3a)">
+            <path d="M50 58 L30 14 L44 40 L40 4 L52 34 L60 2 L58 38 L74 12 L64 46 L84 30 L62 58 Z" />
+            <path d="M50 58 L18 34 L40 52 Z" />
+          </g>
+          <ellipse cx="50" cy="94" rx="30" ry="40" style="fill: var(--body, #f5c518)" />
+          <g clip-path="url(#pineapple-body)" style="stroke: var(--scales, #b7860b)" stroke-width="2.5" fill="none">
+            <path d="M0 60 L100 160 M0 80 L80 160 M0 100 L60 160 M0 40 L100 140 M0 20 L100 120 M10 10 L100 100 M30 10 L100 80" />
+            <path d="M100 60 L0 160 M100 80 L20 160 M100 100 L40 160 M100 40 L0 140 M100 20 L0 120 M90 10 L0 100 M70 10 L0 80" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="bar">
+      <span class="mark"><svg class="pineapple lit" aria-hidden="true"><use href="#pineapple-art" /></svg>Pineapple</span>
+      <span class="timer" id="timer" hidden></span>
+      <button id="stop" class="ghost" type="button" hidden>End meeting</button>
+    </header>
+
     <main>
-      <p class="day"><b>●</b> Day 25 of 40 for 40</p>
-      <h1>Day 25</h1>
-      <p>We're building this one live, right now. Nothing to click yet, but give it until 5pm UK time.</p>
-      <p class="problem">The problem: "Meetings that drift off topic", from our Brand Director guest.</p>
-      <nav>
-        <a href="https://www.twitch.tv/40for40">Watch the build</a>
-        <a href="https://github.com/build40for40/day25">Read the code</a>
-        <a href="https://build40for40.com">All 40 days</a>
-      </nav>
-      <footer>Open source under the <a href="https://github.com/build40for40/day25/blob/main/LICENSE">MIT licence</a>. Help yourself.</footer>
+      <p id="notice" class="notice" role="alert" hidden><span id="notice-text"></span><button id="notice-action" class="ghost" type="button" hidden></button></p>
+
+      <section id="screen-idle" class="screen">
+        <h1>Pineapple</h1>
+        <p class="lede">Keeps your meeting on topic, so nobody has to be the one who drags everyone back.</p>
+        <button id="start" class="big" type="button">Start</button>
+        <p id="busy" class="busy" aria-live="polite" hidden></p>
+        <p class="small">Pineapple listens to keep you on topic. Nothing is recorded, and the transcript vanishes when you close the tab.</p>
+        <details id="how" open>
+          <summary>How it works</summary>
+          <ol>
+            <li>Pop this on the table, press Start and let it use the mic.</li>
+            <li>Say what the meeting is for and what done looks like. Or just type it.</li>
+            <li>Crack on. Wander off topic for too long and the pineapple lights up.</li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="screen-briefing" class="screen" hidden>
+        <p class="eyebrow">Chaos mode</p>
+        <h2>What's this meeting for, and what does done look like?</h2>
+        <p id="nudge" class="nudge" hidden>Still none the wiser. Tell me what this meeting is for and what done looks like.</p>
+        <div id="words" class="words" aria-live="polite"></div>
+        <p id="brief-trouble" class="small" hidden>The brief writer is having a moment. Typing it in the box below always works.</p>
+        <button id="lock" class="big small-big" type="button">Lock it in</button>
+        <p class="small">Or say "pineapple, let's go".</p>
+        <details id="paste-box">
+          <summary>Rather type it?</summary>
+          <form id="paste-form">
+            <textarea id="paste" rows="4" placeholder="We're here to pick the campaign name. We're done when everyone signs off on one."></textarea>
+            <button id="paste-go" class="primary" type="submit">Use this</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="screen-confirming" class="screen" hidden>
+        <p class="eyebrow">Here's what I heard</p>
+        <dl class="brief">
+          <dt>Here to</dt>
+          <dd id="purpose"></dd>
+          <dt>Done when</dt>
+          <dd id="outcome"></dd>
+          <dt id="agenda-label" hidden>Agenda</dt>
+          <dd id="agenda" class="agenda" hidden></dd>
+        </dl>
+        <div class="row">
+          <button id="edit" class="ghost" type="button">Edit</button>
+          <button id="go" class="primary" type="button">Go</button>
+        </div>
+        <p id="confirm-left" class="small" aria-live="polite"></p>
+      </section>
+
+      <section id="screen-listening" class="screen" hidden>
+        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="status">Listening. Carry on.</p>
+        <p id="goal-line" class="goal-line"></p>
+        <p id="check-trouble" class="small" hidden>Can't reach the drift judge right now. Still listening, still trying.</p>
+      </section>
+
+      <section id="screen-warning" class="screen" hidden>
+        <svg class="pineapple dim" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
+        <p class="eyebrow territory">Pineapple territory</p>
+        <p id="countdown" class="countdown"></p>
+        <p>Pineapple incoming unless you get back on topic.</p>
+        <p id="warning-goal" class="goal-line"></p>
+      </section>
+
+      <section id="screen-pineapple" class="screen" hidden>
+        <svg id="pineapple-lit" class="pineapple lit" viewBox="0 0 100 140" aria-hidden="true"><use href="#pineapple-art" /></svg>
+        <p class="shout" role="status">Pineapple</p>
+        <p id="pineapple-goal" class="goal-line"></p>
+      </section>
+
+      <section id="screen-ended" class="screen" hidden>
+        <p class="eyebrow">That's a wrap</p>
+        <h2 id="score"></h2>
+        <p id="end-reason" class="lede"></p>
+        <dl class="stats">
+          <dt>Pineapples</dt><dd id="stat-pineapples"></dd>
+          <dt>Called by the room</dt><dd id="stat-room"></dd>
+          <dt>In pineapple territory</dt><dd id="stat-territory"></dd>
+          <dt>Meeting length</dt><dd id="stat-length"></dd>
+        </dl>
+        <div class="row">
+          <button id="download" class="primary" type="button">Download transcript</button>
+          <button id="again" class="ghost" type="button">New meeting</button>
+        </div>
+        <p class="small">The transcript only lives in this tab. Download it now or it's gone when you close it.</p>
+      </section>
     </main>
+
+    <footer id="footer">Day 25 of <a href="https://build40for40.com">40 for 40</a>, built live on <a href="https://www.twitch.tv/40for40">Twitch</a>. <a href="https://github.com/build40for40/day25">Read the code</a>, MIT licence.</footer>
+
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
